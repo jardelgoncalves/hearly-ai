@@ -6,6 +6,12 @@
 
 Abra a [prévia local](prototipo/index.html) em uma janela de navegador a 100% de zoom. Compare os modos com outra janela de trabalho visível. Verifique se é possível ler a primeira frase sem procurar o início da resposta, localizar Pausar e recuperar o painel pela onda. Compare os temas e o tamanho máximo da fonte. O navegador aproxima as dimensões em pontos e não valida o comportamento de foco do macOS.
 
+## Tema escuro e idiomas · 17/12/2026
+
+Hearly 0.6.1 (15), Debug arm64. Passaram 79 testes em 89 execuções, sem falhas ou testes ignorados. A suíte verificou a persistência da escolha, os rótulos de ação, a formatação de mensagens e o marcador de trecho parcial. Um teste usou uma fala igual a um rótulo da interface para verificar que a tradução não altera a fala.
+
+As prévias SwiftUI cobriram o início e a revisão em português e inglês, o início em 360 × 280 pt e os ajustes gerais em 480 × 544 pt. Ainda falta percorrer todas as telas com VoiceOver e validar a troca durante uma chamada autorizada.
+
 ## Exportação e tamanho da janela · 17/12/2026
 
 Hearly 0.6.0 (14), Debug arm64, MacBook Air M2. Passaram 76 testes em 86 execuções, sem falhas ou testes ignorados. O DMG local da configuração Release passou nas verificações de integridade e SHA-256. O app usa assinatura local.

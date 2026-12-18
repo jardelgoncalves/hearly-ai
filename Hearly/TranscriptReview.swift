@@ -28,9 +28,9 @@ struct TranscriptReview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Sessão encerrada").font(.system(size: 19, weight: .semibold))
+                Text(ui("Sessão encerrada")).font(.system(size: 19, weight: .semibold))
                 Spacer()
-                Label(export.count == 1 ? "1 trecho" : "\(export.count) trechos", systemImage: "text.alignleft")
+                Label(export.count == 1 ? ui("1 trecho") : String(format: ui("%d trechos"), export.count), systemImage: "text.alignleft")
                     .font(.callout).foregroundStyle(palette.muted)
             }
             ScrollView {
@@ -41,21 +41,21 @@ struct TranscriptReview: View {
             }
             .padding(12)
             .background(palette.well, in: RoundedRectangle(cornerRadius: 12))
-            Text(export.hasPartial ? "TXT · [Parcial] indica uma fala ainda sem confirmação." :
-                    "TXT · Só a transcrição, sem áudio ou sugestões.")
+            Text(export.hasPartial ? String(format: ui("TXT · [%@] indica uma fala ainda sem confirmação."), export.partialLabel) :
+                    ui("TXT · Só a transcrição, sem áudio ou sugestões."))
                 .font(.callout).foregroundStyle(export.hasPartial ? palette.amber : palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: saveLocally) {
-                Label("Salvar na pasta do Hearly", systemImage: "folder.badge.plus")
+                Label(ui("Salvar na pasta do Hearly"), systemImage: "folder.badge.plus")
                     .font(.system(size: 14, weight: .semibold)).foregroundStyle(palette.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 36)
                     .background(palette.accent, in: RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
             HStack {
-                Button("Descartar") { discard = true }.foregroundStyle(palette.coral)
+                Button(ui("Descartar")) { discard = true }.foregroundStyle(palette.coral)
                 Spacer()
-                Button("Salvar como…") { choosing = true }.foregroundStyle(palette.accent)
+                Button(ui("Salvar como…")) { choosing = true }.foregroundStyle(palette.accent)
             }
             .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).frame(height: 24)
         }
@@ -67,11 +67,11 @@ struct TranscriptReview: View {
             case .failure(let error): problem = error.localizedDescription
             }
         }
-        .alert("Descartar a transcrição?", isPresented: $discard) {
-            Button("Cancelar", role: .cancel) {}
-            Button("Descartar", role: .destructive) { audio.dismissTranscript() }
-        } message: { Text("Os trechos desta sessão serão apagados da memória.") }
-        .alert("Não foi possível salvar", isPresented: Binding(
+        .alert(ui("Descartar a transcrição?"), isPresented: $discard) {
+            Button(ui("Cancelar"), role: .cancel) {}
+            Button(ui("Descartar"), role: .destructive) { audio.dismissTranscript() }
+        } message: { Text(ui("Os trechos desta sessão serão apagados da memória.")) }
+        .alert(ui("Não foi possível salvar"), isPresented: Binding(
             get: { problem != nil }, set: { if !$0 { problem = nil } }
         )) {
             Button("OK") { problem = nil }
@@ -91,11 +91,11 @@ struct TranscriptFolderButton: View {
     @State private var failed = false
 
     var body: some View {
-        Button("Abrir pasta de transcrições…") {
+        Button(ui("Abrir pasta de transcrições…")) {
             do { failed = !NSWorkspace.shared.open(try TranscriptExport.folder()) }
             catch { failed = true }
         }
-        .alert("Não foi possível abrir a pasta", isPresented: $failed) {
+        .alert(ui("Não foi possível abrir a pasta"), isPresented: $failed) {
             Button("OK") { failed = false }
         }
     }

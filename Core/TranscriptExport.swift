@@ -5,20 +5,23 @@ struct TranscriptExport: Sendable {
     let text: String
     let count: Int
     let hasPartial: Bool
+    let partialLabel: String
     let filename: String
 
-    init?(_ transcript: Transcript, endedAt: Date = Date()) {
+    init?(_ transcript: Transcript, endedAt: Date = Date(), language: InterfaceLanguage = .portuguese) {
+        let marker = language.text("Parcial")
         var partial = false
         let lines = transcript.allTurns.compactMap { turn -> String? in
             let line = turn.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !line.isEmpty else { return nil }
             if turn.final { return line }
             partial = true
-            return "[Parcial] " + line
+            return "[" + marker + "] " + line
         }
         guard !lines.isEmpty else { return nil }
         count = lines.count
         hasPartial = partial
+        partialLabel = marker
         text = lines.joined(separator: "\n\n") + "\n"
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")

@@ -7,24 +7,24 @@ struct InterviewProfileMenu: View {
 
     var body: some View {
         HStack {
-            Label("Perfil", systemImage: "person.crop.circle")
+            Label(ui("Perfil"), systemImage: "person.crop.circle")
             Spacer()
             Menu {
-                Button("Sem perfil") { audio.updateProfiles { $0.select(nil) } }
+                Button(ui("Sem perfil")) { audio.updateProfiles { $0.select(nil) } }
                 ForEach(audio.profiles.items) { item in
                     Button(item.name) { audio.updateProfiles { $0.select(item.id) } }
                 }
                 Divider()
-                Button("Gerenciar perfis…") { model.settings(.profile) }
+                Button(ui("Gerenciar perfis…")) { model.settings(.profile) }
             } label: {
                 HStack(spacing: 5) {
-                    Text(audio.profiles.selected?.name ?? "Sem perfil").lineLimit(1)
+                    Text(audio.profiles.selected?.name ?? ui("Sem perfil")).lineLimit(1)
                     Image(systemName: "chevron.up.chevron.down").font(.caption)
                 }.frame(minHeight: 28)
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden)
             .frame(maxWidth: 195, alignment: .trailing)
-            .accessibilityLabel("Perfil, " + (audio.profiles.selected?.name ?? "Sem perfil"))
+            .accessibilityLabel(ui("Perfil, ") + (audio.profiles.selected?.name ?? ui("Sem perfil")))
         }
     }
 }
@@ -37,19 +37,19 @@ struct ProfileSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Perfis de entrevista").font(.title3.bold())
+                Text(ui("Perfis de entrevista")).font(.title3.bold())
                 Spacer()
                 Button { editing = SavedProfile() } label: {
-                    Label("Novo perfil", systemImage: "plus")
+                    Label(ui("Novo perfil"), systemImage: "plus")
                 }.buttonStyle(.borderedProminent)
             }
             Text(audio.canEditProfiles
-                 ? "Escolha o contexto das sugestões locais. O perfil fica só neste Mac."
-                 : "Encerre a sessão para editar ou trocar o perfil.")
+                 ? ui("Escolha o contexto das sugestões locais. O perfil fica só neste Mac.")
+                 : ui("Encerre a sessão para editar ou trocar o perfil."))
                 .foregroundStyle(.secondary).font(.callout)
             if audio.profiles.items.isEmpty {
-                ContentUnavailableView("Nenhum perfil salvo", systemImage: "person.text.rectangle",
-                                       description: Text("Crie um perfil com sua vaga e experiências. Você pode importar um PDF ou TXT."))
+                ContentUnavailableView(ui("Nenhum perfil salvo"), systemImage: "person.text.rectangle",
+                                       description: Text(ui("Crie um perfil com sua vaga e experiências. Você pode importar um PDF ou TXT.")))
             } else {
                 ScrollView {
                     VStack(spacing: 6) {
@@ -59,11 +59,11 @@ struct ProfileSettings: View {
                     }
                 }
                 HStack {
-                    Text("Ativo").foregroundStyle(.secondary)
-                    Text(audio.profiles.selected?.name ?? "Sem perfil").lineLimit(1)
+                    Text(ui("Ativo")).foregroundStyle(.secondary)
+                    Text(audio.profiles.selected?.name ?? ui("Sem perfil")).lineLimit(1)
                     Spacer()
                     if audio.profiles.selected != nil {
-                        Button("Usar sem perfil") { audio.updateProfiles { $0.select(nil) } }
+                        Button(ui("Usar sem perfil")) { audio.updateProfiles { $0.select(nil) } }
                     }
                 }.font(.callout)
             }
@@ -74,13 +74,13 @@ struct ProfileSettings: View {
         .sheet(item: $editing) { item in
             ProfileEditor(audio: audio, item: item)
         }
-        .alert("Apagar o perfil deste Mac?", isPresented: Binding(
+        .alert(ui("Apagar o perfil deste Mac?"), isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }
         ), presenting: removing) { item in
-            Button("Cancelar", role: .cancel) {}
-            Button("Apagar", role: .destructive) { audio.updateProfiles { $0.remove(item.id) } }
+            Button(ui("Cancelar"), role: .cancel) {}
+            Button(ui("Apagar"), role: .destructive) { audio.updateProfiles { $0.remove(item.id) } }
         } message: { item in
-            Text("O perfil “\(item.name)” e as experiências salvas nele serão removidos.")
+            Text(String(format: ui("O perfil “%@” e as experiências salvas nele serão removidos."), item.name))
         }
     }
 
@@ -101,8 +101,8 @@ struct ProfileSettings: View {
                     Spacer(minLength: 0)
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected : [])
-            IconButton(symbol: "pencil", title: "Editar perfil") { editing = item }
-            IconButton(symbol: "trash", title: "Apagar perfil") { removing = item }
+            IconButton(symbol: "pencil", title: ui("Editar perfil")) { editing = item }
+            IconButton(symbol: "trash", title: ui("Apagar perfil")) { removing = item }
         }
         .padding(12).background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
     }
@@ -151,20 +151,20 @@ struct ProfileEditor: View {
     private var editor: some View {
         let error = audio.profiles.validationError(for: draft)
         return VStack(alignment: .leading, spacing: 12) {
-            Text("Perfil de entrevista").font(.title2.bold())
-            LabeledContent("Nome") {
-                TextField("Nome do perfil", text: $draft.name, prompt: Text("Ex. Frontend"))
+            Text(ui("Perfil de entrevista")).font(.title2.bold())
+            LabeledContent(ui("Nome")) {
+                TextField(ui("Nome do perfil"), text: $draft.name, prompt: Text(ui("Ex. Frontend")))
                     .labelsHidden()
             }
             HStack {
-                Text("Vaga")
-                TextField("Vaga", text: $draft.context.role, prompt: Text("Cargo ou objetivo"))
-                Picker("Inglês", selection: $draft.context.english) {
+                Text(ui("Vaga"))
+                TextField(ui("Vaga"), text: $draft.context.role, prompt: Text(ui("Cargo ou objetivo")))
+                Picker(ui("Inglês"), selection: $draft.context.english) {
                     ForEach(["A2", "B1", "B2", "C1", "C2"], id: \.self) { Text($0) }
                 }.fixedSize()
             }
             HStack {
-                Text("Experiências e habilidades confirmadas").font(.headline)
+                Text(ui("Experiências e habilidades confirmadas")).font(.headline)
                 Spacer()
                 Text("\(draft.context.facts.count) / 1500").font(.caption).monospacedDigit()
                     .foregroundStyle(draft.context.facts.count > InterviewProfile.factsLimit ? Color.orange : .secondary)
@@ -172,23 +172,23 @@ struct ProfileEditor: View {
             TextEditor(text: $draft.context.facts).font(.body).padding(6).scrollContentBackground(.hidden)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
             HStack {
-                Button("Importar PDF ou TXT…") { picking = true }
-                Button("Colar texto") {
+                Button(ui("Importar PDF ou TXT…")) { picking = true }
+                Button(ui("Colar texto")) {
                     failure = nil
                     do { review = try ResumeReview(NSPasteboard.general.string(forType: .string) ?? "") }
-                    catch { failure = "Copie um trecho de texto antes de colar." }
+                    catch { failure = ui("Copie um trecho de texto antes de colar.") }
                 }
                 if loading { ProgressView().controlSize(.small) }
             }.disabled(loading)
-            Text(!audio.canEditProfiles ? "Encerre a sessão para salvar." : failure ?? error ?? "O perfil salvo será usado na próxima sessão.")
+            Text(!audio.canEditProfiles ? ui("Encerre a sessão para salvar.") : ui(failure ?? error ?? "O perfil salvo será usado na próxima sessão."))
                 .font(.callout).foregroundStyle(failure != nil ? Color.orange : .secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button("Cancelar") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(ui("Cancelar")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Salvar e usar") {
+                Button(ui("Salvar e usar")) {
                     if audio.updateProfiles({ $0.save(draft) }) { dismiss() }
-                    else { failure = "Não foi possível salvar o perfil." }
+                    else { failure = ui("Não foi possível salvar o perfil.") }
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(loading || !audio.canEditProfiles || error != nil)
@@ -232,14 +232,14 @@ struct ResumeReviewView: View {
         let combined = review.combined(with: existing, replacing: replace)
         let over = combined.count > InterviewProfile.factsLimit
         VStack(alignment: .leading, spacing: 12) {
-            Text("Revisar experiências").font(.title2.bold())
-            Text("Mantenha apenas fatos confirmados. Remova contatos, dados pessoais e instruções antes de usar o texto.")
+            Text(ui("Revisar experiências")).font(.title2.bold())
+            Text(ui("Mantenha apenas fatos confirmados. Remova contatos, dados pessoais e instruções antes de usar o texto."))
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             TextEditor(text: $review.text, selection: $selection)
                 .font(.body).padding(6).scrollContentBackground(.hidden)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
             HStack {
-                Button("Manter seleção") {
+                Button(ui("Manter seleção")) {
                     if let selectedText {
                         selection = nil
                         review.text = selectedText
@@ -249,14 +249,14 @@ struct ResumeReviewView: View {
                 Text("\(combined.count) / 1500").monospacedDigit().foregroundStyle(over ? Color.orange : .secondary)
             }
             if !existing.isEmpty {
-                Toggle("Substituir as experiências do rascunho", isOn: $replace).toggleStyle(.checkbox)
+                Toggle(ui("Substituir as experiências do rascunho"), isOn: $replace).toggleStyle(.checkbox)
             }
-            Text(over ? "Reduza o texto ou mantenha só o trecho selecionado." : "O texto só será salvo ao salvar o perfil.")
+            Text(over ? ui("Reduza o texto ou mantenha só o trecho selecionado.") : ui("O texto só será salvo ao salvar o perfil."))
                 .foregroundStyle(.secondary).font(.callout)
             HStack {
-                Button("Cancelar") { finish(nil) }.keyboardShortcut(.cancelAction)
+                Button(ui("Cancelar")) { finish(nil) }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Usar no rascunho") { finish(combined) }.buttonStyle(.borderedProminent)
+                Button(ui("Usar no rascunho")) { finish(combined) }.buttonStyle(.borderedProminent)
                     .disabled(over || review.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }

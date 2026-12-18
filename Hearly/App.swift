@@ -28,6 +28,10 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var applyingFrame = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        InterfaceSettings.shared.didChange = { [weak self] in
+            self?.settings?.title = ui("Ajustes do Hearly")
+            self?.refreshStatus()
+        }
         model.updateStatus = { [weak self] in self?.refreshStatus() }
         model.updateLevel = { [weak self] in self?.applyLevel() }
         model.resizePanel = { [weak self] in self?.resizePanel() }
@@ -100,11 +104,11 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if model.audio.pendingTranscript != nil || !model.audio.transcript.allTurns.isEmpty {
             let alert = NSAlert()
-            alert.messageText = "Sair sem salvar a transcrição?"
-            alert.informativeText = "Ao sair, a transcrição em memória será descartada."
-            alert.addButton(withTitle: "Revisar antes de sair")
-            alert.addButton(withTitle: "Sair sem salvar")
-            alert.addButton(withTitle: "Cancelar")
+            alert.messageText = ui("Sair sem salvar a transcrição?")
+            alert.informativeText = ui("Ao sair, a transcrição em memória será descartada.")
+            alert.addButton(withTitle: ui("Revisar antes de sair"))
+            alert.addButton(withTitle: ui("Sair sem salvar"))
+            alert.addButton(withTitle: ui("Cancelar"))
             switch alert.runModal() {
             case .alertFirstButtonReturn:
                 if model.audio.phase != .idle { model.endSession() }
@@ -170,12 +174,12 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
             ? (audio.mayBeCapturing ? .playing : .paused) : model.session.phase
         let state: String
         if audio.phase != .idle {
-            state = [audio.status, audio.source?.name, audio.mode.rawValue].compactMap { $0 }.joined(separator: " · ")
+            state = [ui(audio.status), audio.sourceLabel, ui(audio.mode.rawValue)].compactMap { $0 }.joined(separator: " · ")
         } else {
             state = switch phase {
-            case .idle: "Inativo"
-            case .playing: "Simulação em andamento"
-            case .paused: "Simulação em pausa"
+            case .idle: ui("Inativo")
+            case .playing: ui("Simulação em andamento")
+            case .paused: ui("Simulação em pausa")
             }
         }
         button.image = Self.statusImage(phase)
@@ -221,32 +225,32 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if let shortcut { entry.keyEquivalentModifierMask = shortcut.modifiers.flags }
             entry.target = self
         }
-        add(panel.isVisible ? "Recolher Hearly" : "Mostrar Hearly", #selector(togglePanel), .panel)
+        add(panel.isVisible ? ui("Recolher Hearly") : ui("Mostrar Hearly"), #selector(togglePanel), .panel)
         let audio = model.audio
         if audio.isMonitoring {
             if audio.canPause {
-                add(audio.phase == .paused ? "Retomar captura" : "Pausar captura", #selector(togglePause), .pause)
+                add(audio.phase == .paused ? ui("Retomar captura") : ui("Pausar captura"), #selector(togglePause), .pause)
             }
-            add("Encerrar captura", #selector(endSession))
+            add(ui("Encerrar captura"), #selector(endSession))
         } else if model.session.active {
-            add(model.session.phase == .paused ? "Retomar simulação" : "Pausar simulação", #selector(togglePause), .pause)
-            add("Encerrar simulação", #selector(endSession))
+            add(model.session.phase == .paused ? ui("Retomar simulação") : ui("Pausar simulação"), #selector(togglePause), .pause)
+            add(ui("Encerrar simulação"), #selector(endSession))
         } else {
-            add(audio.pendingTranscript == nil ? "Preparar sessão…" : "Revisar transcrição…", #selector(prepare))
+            add(audio.pendingTranscript == nil ? ui("Preparar sessão…") : ui("Revisar transcrição…"), #selector(prepare))
         }
         if model.shortcutCommands.contains(.expand) {
-            add(model.expanded ? "Modo compacto" : "Expandir", #selector(toggleExpanded), .expand)
+            add(model.expanded ? ui("Modo compacto") : ui("Expandir"), #selector(toggleExpanded), .expand)
         }
         if audio.heldReading != nil {
-            add("Voltar à leitura ao vivo", #selector(toggleReadingHold))
+            add(ui("Voltar à leitura ao vivo"), #selector(toggleReadingHold))
         } else if model.session.phase == .playing || (audio.mode == .apple && audio.phase == .listening &&
             audio.questionTurn != nil && !audio.coach.busy && audio.coach.status == .ready) {
-            add("Gerar sugestão", #selector(suggest), .suggest)
+            add(ui("Gerar sugestão"), #selector(suggest), .suggest)
         }
         menu.addItem(.separator())
-        add(model.shortcuts.issues.isEmpty ? "Atalhos…" : "Revisar atalhos em conflito…", #selector(showShortcuts))
-        add("Ajustes…", #selector(showSettings))
-        add("Sair do Hearly", #selector(quit))
+        add(model.shortcuts.issues.isEmpty ? ui("Atalhos…") : ui("Revisar atalhos em conflito…"), #selector(showShortcuts))
+        add(ui("Ajustes…"), #selector(showSettings))
+        add(ui("Sair do Hearly"), #selector(quit))
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY), in: button)
     }
 
@@ -261,9 +265,9 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func showSettings() {
         if settings == nil {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 500),
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 544),
                                   styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            window.title = "Ajustes do Hearly"
+            window.title = ui("Ajustes do Hearly")
             window.isReleasedWhenClosed = false
             window.isRestorable = false
             window.level = .floating
@@ -335,6 +339,10 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
                             y: screen.visibleFrame.maxY - panel.frame.maxY)
         defaults.set(id, forKey: "lastScreen")
         defaults.set(NSStringFromPoint(point), forKey: "position." + id)
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        if panel.inLiveResize { model.currentSize = panel.frame.size }
     }
 
     func windowDidEndLiveResize(_ notification: Notification) {

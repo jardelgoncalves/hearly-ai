@@ -46,24 +46,25 @@ struct PanelView: View {
         }
         .tint(palette.accent)
         .environment(\.colorScheme, theme.scheme ?? systemScheme)
-        .alert("Recolher o Hearly?", isPresented: Bindable(model).confirmHide) {
+        .environment(\.locale, Locale(identifier: InterfaceSettings.shared.language.rawValue))
+        .alert(ui("Recolher o Hearly?"), isPresented: Bindable(model).confirmHide) {
             if model.audio.phase == .listening {
-                Button("Pausar e recolher") {
+                Button(ui("Pausar e recolher")) {
                     model.togglePause()
                     model.hidePanel()
                 }
                 if model.showIcon {
-                    Button("Continuar capturando") { model.hideWhileListening() }
+                    Button(ui("Continuar capturando")) { model.hideWhileListening() }
                 }
             } else {
-                Button(model.audio.transcript.allTurns.isEmpty ? "Encerrar e recolher" : "Encerrar e revisar") {
+                Button(model.audio.transcript.allTurns.isEmpty ? ui("Encerrar e recolher") : ui("Encerrar e revisar")) {
                     model.endSession()
                     if model.audio.pendingTranscript == nil { model.hidePanel() }
                 }
             }
-            Button("Cancelar", role: .cancel) {}
+            Button(ui("Cancelar"), role: .cancel) {}
         } message: {
-            Text("Recolher mantém a captura e qualquer envio ativo. Use a onda na barra de menus para controlar a sessão.")
+            Text(ui("Recolher mantém a captura e qualquer envio ativo. Use a onda na barra de menus para controlar a sessão."))
         }
         .onChange(of: model.expanded) { history = false }
         .onChange(of: session.active) { history = false }
@@ -79,12 +80,12 @@ struct PanelView: View {
                 Wave().foregroundStyle(palette.accent)
                 Text("Hearly").font(.system(size: 16, weight: .semibold)).foregroundStyle(palette.text).fixedSize()
                 if !model.expanded, model.audio.compactReading != nil {
-                    let source = model.audio.source?.name ?? model.audio.input.rawValue
+                    let source = model.audio.sourceLabel
                     palette.line.frame(width: 1, height: 22)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: source).font(.system(size: 11, weight: .medium))
                             .lineLimit(1).truncationMode(.middle)
-                        Text("Inglês · Neste Mac").font(.system(size: 10))
+                        Text(ui("Inglês · Neste Mac")).font(.system(size: 10))
                     }
                     .help(source)
                 }
@@ -95,68 +96,70 @@ struct PanelView: View {
             .gesture(WindowDragGesture())
             if session.active || (model.audio.isMonitoring && model.audio.transcribing) {
                 IconButton(symbol: model.expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
-                           title: model.shortcuts.help(model.expanded ? "Modo compacto" : "Expandir", .expand)) {
+                           title: model.shortcuts.help(model.expanded ? ui("Modo compacto") : ui("Expandir"), .expand)) {
                     model.expanded.toggle()
                 }
             }
             PanelSizeMenu(model: model)
-            IconButton(symbol: "slider.horizontal.3", title: "Ajustes", action: model.openSettings)
-            IconButton(symbol: "minus", title: model.shortcuts.help("Recolher Hearly", .panel), action: model.requestHide)
+            IconButton(symbol: "slider.horizontal.3", title: ui("Ajustes"), action: model.openSettings)
+            IconButton(symbol: "minus", title: model.shortcuts.help(ui("Recolher Hearly"), .panel), action: model.requestHide)
         }
         .foregroundStyle(palette.muted)
         .padding(.leading, 16).padding(.trailing, 10).frame(height: compactSession ? 42 : 48)
     }
 
     private func explanation(_ audio: AudioMonitor) -> String {
-        guard audio.input == .system else { return audio.input.explanation }
+        guard audio.input == .system else { return ui(audio.input.explanation) }
         switch audio.mode {
-        case .apple: return "Autorizo captar o som do Mac, incluindo abas e alertas. O macOS pode baixar o modelo de inglês."
-        case .openAI: return "Ao iniciar, autorizo enviar o som do Mac, inclusive abas e alertas, à OpenAI. API paga. Sem microfone."
-        case .meter: return audio.input.explanation
+        case .apple: return ui("Autorizo captar o som do Mac, incluindo abas e alertas. O macOS pode baixar o modelo de inglês.")
+        case .openAI: return ui("Ao iniciar, autorizo enviar o som do Mac, inclusive abas e alertas, à OpenAI. API paga. Sem microfone.")
+        case .meter: return ui(audio.input.explanation)
         }
     }
 
     private var home: some View {
         let audio = model.audio
         let showProfiles = audio.mode == .apple && audio.input != .simulation
-        let rowHeight: CGFloat = showProfiles ? 32 : 40
-        return VStack(alignment: .leading, spacing: showProfiles ? 6 : 8) {
-            Text("Preparar sessão").font(.system(size: 20, weight: .semibold))
+        let tight = model.currentSize.height < 390 || model.currentSize.width < 420
+        let rowHeight: CGFloat = tight ? (showProfiles ? 32 : 40) : (showProfiles ? 46 : 54)
+        return VStack(alignment: .leading, spacing: tight ? 6 : 15) {
+            Text(ui("Preparar sessão"))
+                .font(.system(size: tight ? 20 : 24, weight: .semibold)).tracking(-0.4)
             VStack(spacing: 0) {
                 HStack {
-                    Label("Fonte", systemImage: "waveform")
+                    Label(ui("Fonte"), systemImage: "waveform")
                     Spacer()
                     Menu {
                         ForEach(AudioMonitor.Input.allCases, id: \.self) { input in
-                            Button(input.rawValue) { audio.select(input) }
+                            Button(ui(input.rawValue)) { audio.select(input) }
                         }
                     } label: {
                         HStack(spacing: 5) {
-                            Text(audio.input.rawValue)
+                            Text(ui(audio.input.rawValue))
                             Image(systemName: "chevron.up.chevron.down").font(.caption)
                         }.frame(minHeight: 28)
                     }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                    .accessibilityLabel("Fonte, " + audio.input.rawValue)
+                    .accessibilityLabel(ui("Fonte, ") + ui(audio.input.rawValue))
                 }.frame(height: rowHeight)
                 divider
                 HStack {
                     if audio.input == .simulation {
-                        Label("Perfil", systemImage: "person.crop.circle")
+                        Label(ui("Perfil"), systemImage: "person.crop.circle")
                         Spacer()
                         Menu {
                             ForEach(Profile.allCases, id: \.self) { profile in
-                                Button(profile.rawValue) { model.session.select(profile) }
+                                Button(ui(profile.rawValue)) { model.session.select(profile) }
                             }
                         } label: {
                             HStack(spacing: 5) {
-                                Text(session.profile.rawValue)
+                                Text(ui(session.profile.rawValue))
                                 Image(systemName: "chevron.up.chevron.down").font(.caption)
                             }
                             .frame(minHeight: 28)
                         }
                         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                        .accessibilityLabel("Perfil, " + session.profile.rawValue)
+                        .accessibilityLabel(ui("Perfil, ") + ui(session.profile.rawValue))
                     } else {
                         TranscriptionMenu(audio: audio, palette: palette)
                     }
@@ -166,10 +169,15 @@ struct PanelView: View {
                     InterviewProfileMenu(model: model).frame(height: rowHeight)
                 }
             }
-            .padding(.horizontal, 12)
-            .background(palette.control, in: RoundedRectangle(cornerRadius: 12))
+            .font(.system(size: tight ? 13 : 15, weight: .medium))
+            .padding(.horizontal, tight ? 12 : 16)
+            .background(palette.well, in: RoundedRectangle(cornerRadius: 13))
+            .overlay {
+                RoundedRectangle(cornerRadius: 13).strokeBorder(palette.line, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
             Label(explanation(audio), systemImage: audio.mode == .openAI ? "cloud" : "lock")
-                .font(.system(size: 12)).lineSpacing(2).foregroundStyle(palette.muted)
+                .font(.system(size: tight ? 12 : 13)).lineSpacing(3).foregroundStyle(palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button {
@@ -179,14 +187,14 @@ struct PanelView: View {
                 case .simulation: model.session.start()
                 }
             } label: {
-                Label(audio.input == .system ? audio.startTitle : audio.input.action, systemImage: audio.input == .simulation ? "play.fill" : "waveform")
-                    .font(.system(size: 14, weight: .semibold))
+                Label(audio.input == .system ? ui(audio.startTitle) : ui(audio.input.action), systemImage: audio.input == .simulation ? "play.fill" : "waveform")
+                    .font(.system(size: tight ? 14 : 15, weight: .semibold))
                     .foregroundStyle(palette.onAccent)
-                    .frame(maxWidth: .infinity, minHeight: 38)
-                    .background(palette.accent, in: RoundedRectangle(cornerRadius: 10))
+                    .frame(maxWidth: .infinity, minHeight: tight ? 38 : 44)
+                    .background(palette.accent.gradient, in: RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
-        }.padding(.horizontal, 16).padding(.vertical, showProfiles ? 9 : 12)
+        }.padding(.horizontal, tight ? 16 : 20).padding(.vertical, tight ? 9 : 16)
     }
 
     private func conversation(_ turn: Turn) -> some View {
@@ -195,10 +203,10 @@ struct PanelView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     if model.expanded {
                         HStack {
-                            Text("\(session.profile.rawValue) · \(session.index + 1) de \(session.profile.turns.count)").foregroundStyle(palette.muted)
+                            Text("\(ui(session.profile.rawValue)) · \(session.index + 1) \(ui("de")) \(session.profile.turns.count)").foregroundStyle(palette.muted)
                             Spacer()
                             Button { history.toggle() } label: {
-                                Label(history ? "Voltar à sugestão" : "Conversa", systemImage: "clock.arrow.circlepath")
+                                Label(history ? ui("Voltar à sugestão") : ui("Conversa"), systemImage: "clock.arrow.circlepath")
                                     .padding(.horizontal, 9).frame(height: 28)
                                     .foregroundStyle(palette.accent)
                                     .background(palette.well, in: RoundedRectangle(cornerRadius: 8))
@@ -228,7 +236,7 @@ struct PanelView: View {
                     Button {
                         proxy.scrollTo("turn", anchor: .bottom)
                     } label: {
-                        Label("Ver mais", systemImage: "chevron.down")
+                        Label(ui("Ver mais"), systemImage: "chevron.down")
                             .font(.caption).padding(.horizontal, 8).frame(height: 28)
                             .foregroundStyle(palette.accent)
                             .background(palette.base, in: Capsule())
@@ -246,7 +254,7 @@ struct PanelView: View {
 
     private func question(_ turn: Turn) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Label("Entrevistador", systemImage: "ellipsis.bubble")
+            Label(ui("Entrevistador"), systemImage: "ellipsis.bubble")
                 .font(.system(size: 12, weight: .medium)).foregroundStyle(palette.muted)
             Text(turn.question).font(.system(size: 15)).lineSpacing(2)
             if model.expanded && translate {
@@ -258,22 +266,22 @@ struct PanelView: View {
     private var suggestion: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Label("Sugestão", systemImage: "sparkles").foregroundStyle(palette.accent)
+                Label(ui("Sugestão"), systemImage: "sparkles").foregroundStyle(palette.accent)
                 Spacer()
                 Menu {
                     ForEach(Style.allCases, id: \.self) { style in
-                        Button(style.rawValue) { model.session.changeStyle(style) }
+                        Button(ui(style.rawValue)) { model.session.changeStyle(style) }
                     }
                 } label: {
                     HStack(spacing: 4) {
-                        Text(session.style.rawValue)
+                        Text(ui(session.style.rawValue))
                         Image(systemName: "chevron.down").font(.caption2)
                     }.frame(minHeight: 28)
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .accessibilityLabel("Estilo, " + session.style.rawValue)
+                .accessibilityLabel(ui("Estilo, ") + ui(session.style.rawValue))
                 .disabled(paused)
-                IconButton(symbol: "arrow.clockwise", title: model.shortcuts.help("Outra versão", .suggest)) { model.session.regenerate() }
+                IconButton(symbol: "arrow.clockwise", title: model.shortcuts.help(ui("Outra versão"), .suggest)) { model.session.regenerate() }
                     .disabled(paused)
             }
             .foregroundStyle(palette.muted).font(.system(size: 12, weight: .medium))
@@ -292,7 +300,7 @@ struct PanelView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Label(paused ? "Em pausa" : "Simulação", systemImage: paused ? "pause.fill" : "waveform")
+            Label(paused ? ui("Em pausa") : ui("Simulação"), systemImage: paused ? "pause.fill" : "waveform")
                 .foregroundStyle(paused ? palette.amber : palette.accent)
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 let seconds = Int(session.elapsed(at: ProcessInfo.processInfo.systemUptime))
@@ -301,16 +309,16 @@ struct PanelView: View {
             }
             Spacer(minLength: 0)
             if session.hasNext {
-                IconButton(symbol: "forward.end.fill", title: "Próxima pergunta") { model.session.next() }
+                IconButton(symbol: "forward.end.fill", title: ui("Próxima pergunta")) { model.session.next() }
                     .disabled(paused)
             }
             Button { model.session.togglePause() } label: {
-                Label(paused ? "Retomar" : "Pausar", systemImage: paused ? "play.fill" : "pause.fill")
+                Label(paused ? ui("Retomar") : ui("Pausar"), systemImage: paused ? "play.fill" : "pause.fill")
                     .padding(.horizontal, 10).frame(height: 30)
                     .foregroundStyle(paused ? palette.onAccent : palette.text)
                     .background(paused ? palette.accent : palette.control, in: RoundedRectangle(cornerRadius: 8))
-            }.buttonStyle(.plain).help(model.shortcuts.help(paused ? "Retomar" : "Pausar", .pause))
-            IconButton(symbol: "stop.fill", title: "Encerrar simulação") { model.session.end() }
+            }.buttonStyle(.plain).help(model.shortcuts.help(paused ? ui("Retomar") : ui("Pausar"), .pause))
+            IconButton(symbol: "stop.fill", title: ui("Encerrar simulação")) { model.session.end() }
                 .foregroundStyle(palette.coral).frame(width: 32, height: 30)
                 .background(palette.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
         }

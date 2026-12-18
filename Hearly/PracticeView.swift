@@ -14,37 +14,37 @@ struct PracticeView: View {
         @Bindable var practice = practice
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Treino por texto", systemImage: "text.bubble").font(.title2.bold())
+                Label(ui("Treino por texto"), systemImage: "text.bubble").font(.title2.bold())
                 Spacer()
-                IconButton(symbol: "xmark", title: "Fechar treino") { dismiss() }
+                IconButton(symbol: "xmark", title: ui("Fechar treino")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
             }
             HStack {
-                Label(profile?.name ?? "Sem perfil", systemImage: "person.crop.circle").lineLimit(1)
+                Label(profile?.name ?? ui("Sem perfil"), systemImage: "person.crop.circle").lineLimit(1)
                 Spacer()
-                Text("Neste Mac · Sem áudio").fixedSize()
+                Text(ui("Neste Mac · Sem áudio")).fixedSize()
             }.font(.callout).foregroundStyle(palette.muted)
-            TextField("Digite uma pergunta em inglês", text: $practice.draft, axis: .vertical)
+            TextField(ui("Digite uma pergunta em inglês"), text: $practice.draft, axis: .vertical)
                 .textFieldStyle(.plain).font(.system(size: 15)).lineLimit(2...3)
                 .focused($editing).disabled(coach.busy)
                 .padding(12).background(palette.well, in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(editing ? palette.accent : palette.line))
             HStack {
-                Picker("Estilo", selection: $practice.style) {
-                    ForEach(Style.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                Picker(ui("Estilo"), selection: $practice.style) {
+                    ForEach(Style.allCases, id: \.self) { Text(ui($0.rawValue)).tag($0) }
                 }.labelsHidden().pickerStyle(.segmented).disabled(coach.busy)
                 Spacer(minLength: 0)
                 Button {
                     editing = false
                     practice.ask(profile: profile?.context ?? InterviewProfile())
                 } label: {
-                    Label(coach.question == practice.question && !coach.answer.isEmpty ? "Gerar outra" : "Gerar",
+                    Label(coach.question == practice.question && !coach.answer.isEmpty ? ui("Gerar outra") : ui("Gerar"),
                           systemImage: "sparkles").frame(minWidth: 104)
                 }.buttonStyle(.borderedProminent).controlSize(.large).disabled(!practice.canAsk)
             }
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
-                    Text(coach.gap == nil ? "Sugestão" : "Sem confirmação")
+                    Text(coach.gap == nil ? ui("Sugestão") : ui("Sem confirmação"))
                         .font(.headline).foregroundStyle(coach.gap == nil ? palette.accent : palette.amber)
                     if coach.busy { ProgressView().controlSize(.mini) }
                     if !coach.question.isEmpty && coach.question != practice.question {
@@ -65,19 +65,19 @@ struct PracticeView: View {
             .background(palette.well, in: RoundedRectangle(cornerRadius: 12))
             HStack {
                 if practice.question.count > 500 {
-                    Text("Use até 500 caracteres.").foregroundStyle(palette.amber)
+                    Text(ui("Use até 500 caracteres.")).foregroundStyle(palette.amber)
                 } else if let gap = coach.gap, practice.question == coach.question {
-                    Text(gap.reason).foregroundStyle(palette.amber)
+                    Text(ui(gap.reason)).foregroundStyle(palette.amber)
                 } else if !coach.answer.isEmpty && !coach.busy && practice.question == coach.question && coach.question != "And why?" {
-                    Button("Perguntar “And why?”") {
+                    Button(ui("Perguntar “And why?”")) {
                         practice.draft = "And why?"
                         practice.ask(profile: profile?.context ?? InterviewProfile())
                     }.buttonStyle(.plain).foregroundStyle(palette.accent)
                 } else {
-                    Text("O treino é apagado ao fechar.").foregroundStyle(palette.muted)
+                    Text(ui("O treino é apagado ao fechar.")).foregroundStyle(palette.muted)
                 }
                 Spacer()
-                Button("Limpar") { practice.clear(); editing = true }
+                Button(ui("Limpar")) { practice.clear(); editing = true }
             }.font(.callout)
         }
         .padding(20).frame(width: 450, height: 404)
@@ -87,9 +87,9 @@ struct PracticeView: View {
     }
 
     private var hint: String {
-        if coach.status != .ready { return coach.status.rawValue }
-        if let problem = coach.problem { return problem }
-        if coach.busy { return "Preparando a resposta…" }
-        return "Use a pergunta de exemplo ou escreva a sua. As próximas perguntas aproveitam o contexto deste treino."
+        if coach.status != .ready { return ui(coach.status.rawValue) }
+        if let problem = coach.problem { return ui(problem) }
+        if coach.busy { return ui("Preparando a resposta…") }
+        return ui("Use a pergunta de exemplo ou escreva a sua. As próximas perguntas aproveitam o contexto deste treino.")
     }
 }

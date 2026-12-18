@@ -27,7 +27,7 @@ struct CompactAnswerView: View {
             VStack(alignment: .leading, spacing: 4) {
                 toolbar
                 if reading.answer.isEmpty {
-                    Text("Preparando sugestão…").foregroundStyle(palette.muted)
+                    Text(ui("Preparando sugestão…")).foregroundStyle(palette.muted)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else {
                     answer
@@ -54,7 +54,7 @@ struct CompactAnswerView: View {
                     .font(.system(size: 15)).lineSpacing(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel((partial == nil ? "Pergunta. " : "Fala parcial. ") + (partial?.text ?? reading.question))
+                    .accessibilityLabel((partial == nil ? ui("Pergunta. ") : ui("Fala parcial. ")) + (partial?.text ?? reading.question))
             }
             .defaultScrollAnchor(partial == nil ? .top : .bottom)
             .scrollBounceBehavior(.basedOnSize)
@@ -62,7 +62,7 @@ struct CompactAnswerView: View {
             .frame(height: 40)
             if !simulated {
                 IconButton(symbol: held ? "lock.fill" : "lock.open",
-                           title: held ? "Voltar ao vivo" : "Travar leitura sem pausar a captura",
+                           title: held ? ui("Voltar ao vivo") : ui("Travar leitura sem pausar a captura"),
                            action: model.toggleReadingHold)
                     .foregroundStyle(held ? palette.onAccent : palette.muted)
                     .background(held ? palette.accent : palette.control, in: RoundedRectangle(cornerRadius: 8))
@@ -76,37 +76,37 @@ struct CompactAnswerView: View {
     private var toolbar: some View {
         HStack(spacing: 4) {
             if let caution = reading.caution {
-                Label("Sem confirmação", systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(palette.amber).help(caution).accessibilityHint(caution)
+                Label(ui("Sem confirmação"), systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(palette.amber).help(ui(caution)).accessibilityHint(ui(caution))
             } else {
-                Label("Sugestão", systemImage: "sparkles").foregroundStyle(palette.accent)
+                Label(ui("Sugestão"), systemImage: "sparkles").foregroundStyle(palette.accent)
             }
             if reading.generating { ProgressView().controlSize(.mini) }
             Spacer(minLength: 0)
             if scroll.above || scroll.below {
                 HStack(spacing: 0) {
-                    IconButton(symbol: "chevron.up", title: "Trecho anterior") { page(forward: false) }
+                    IconButton(symbol: "chevron.up", title: ui("Trecho anterior")) { page(forward: false) }
                         .disabled(!scroll.above)
-                    IconButton(symbol: "chevron.down", title: "Próximo trecho") { page(forward: true) }
+                    IconButton(symbol: "chevron.down", title: ui("Próximo trecho")) { page(forward: true) }
                         .disabled(!scroll.below)
                 }.foregroundStyle(palette.accent)
             }
             if held {
-                Button(audio.newerAnswer ? "Ver nova" : "Voltar ao vivo", action: model.toggleReadingHold)
+                Button(audio.newerAnswer ? ui("Ver nova") : ui("Voltar ao vivo"), action: model.toggleReadingHold)
                     .buttonStyle(.plain).foregroundStyle(palette.accent)
-                    .accessibilityLabel(audio.newerAnswer ? "Ver sugestão mais recente" : "Destravar leitura")
+                    .accessibilityLabel(audio.newerAnswer ? ui("Ver sugestão mais recente") : ui("Destravar leitura"))
             } else {
                 Menu {
                     ForEach(Style.allCases, id: \.self) { style in
-                        Button(style.rawValue) {
+                        Button(ui(style.rawValue)) {
                             if simulated { model.session.changeStyle(style) }
                             else { audio.coach.suggest(audio.transcript, style: style) }
                         }
                     }
-                } label: { Text(reading.style.rawValue) }
+                } label: { Text(ui(reading.style.rawValue)) }
                 .menuStyle(.borderlessButton).fixedSize()
-                .accessibilityLabel("Estilo, " + reading.style.rawValue).disabled(!playing)
-                IconButton(symbol: "arrow.clockwise", title: model.shortcuts.help("Outra versão", .suggest)) {
+                .accessibilityLabel(ui("Estilo, ") + ui(reading.style.rawValue)).disabled(!playing)
+                IconButton(symbol: "arrow.clockwise", title: model.shortcuts.help(ui("Outra versão"), .suggest)) {
                     model.perform(.suggest)
                 }.disabled(!playing || reading.generating)
             }
@@ -130,7 +130,7 @@ struct CompactAnswerView: View {
                 ReadingScroll(offset: geometry.contentOffset.y, height: geometry.containerSize.height,
                               content: geometry.contentSize.height)
             } action: { _, value in scroll = value }
-            .accessibilityLabel("Resposta em inglês")
+            .accessibilityLabel(ui("Resposta em inglês"))
         }
         .background {
             Text("Ag").fixedSize().hidden()

@@ -28,9 +28,17 @@ O **Hearly** vive na barra de menus do Mac. Durante uma entrevista autorizada, e
   </tr>
 </table>
 
-<sub>Prévias da interface nativa com dados fictícios · v0.6.0 · Swift 6 · SwiftUI</sub>
+<sub>Prévias da interface nativa com dados fictícios · v0.6.1 · Swift 6 · SwiftUI</sub>
 
-## O que mudou na versão 0.6.0
+## Português ou inglês
+
+Escolha **Ajustes → Geral → Idioma do app** ou **Settings → General → App language**. O painel e os menus mudam na hora. A entrevista continua em inglês. O novo tema escuro usa cartões em grafite, texto de alto contraste e botões verdes.
+
+| Português | English |
+| --- | --- |
+| ![Preparar sessão em português](docs/assets/inicio.png) | ![Session setup in English](docs/assets/home-en.png) |
+
+## Transcrição e janela
 
 **Salve a transcrição ao encerrar.** Revise o texto e escolha a pasta do Hearly ou outro destino no Mac. O TXT inclui a sessão inteira, mesmo quando o painel mostra só os 60 trechos mais recentes. Você também pode descartar a conversa.
 
@@ -63,7 +71,7 @@ O pacote de teste usa assinatura local, sem Developer ID ou notarização da App
 <details>
 <summary><strong>Gerar um novo instalador</strong></summary>
 
-Use **Run workflow** na página da automação ou envie uma tag correspondente à versão do projeto, como `v0.6.0`. O GitHub mantém o pacote e o arquivo SHA-256 por 14 dias. Para gerar ambos no Mac, execute `bash Tools/package-dmg.sh` na raiz do projeto. Os arquivos ficam em `.build/dist/`.
+Use **Run workflow** na página da automação ou envie uma tag correspondente à versão do projeto, como `v0.6.1`. O GitHub mantém o pacote e o arquivo SHA-256 por 14 dias. Para gerar ambos no Mac, execute `bash Tools/package-dmg.sh` na raiz do projeto. Os arquivos ficam em `.build/dist/`.
 
 </details>
 

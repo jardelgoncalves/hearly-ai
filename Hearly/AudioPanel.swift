@@ -6,21 +6,21 @@ struct TranscriptionMenu: View {
 
     var body: some View {
         HStack {
-            Label("Transcrição", systemImage: "captions.bubble")
+            Label(ui("Transcrição"), systemImage: "captions.bubble")
             Spacer()
             Menu {
                 ForEach(AudioMonitor.Mode.allCases, id: \.self) { mode in
-                    Button(mode.rawValue) { audio.setMode(mode) }
+                    Button(ui(mode.rawValue)) { audio.setMode(mode) }
                 }
             } label: {
                 HStack(spacing: 5) {
-                    Text(audio.mode.rawValue)
+                    Text(ui(audio.mode.rawValue))
                     Image(systemName: "chevron.up.chevron.down").font(.caption)
                 }.frame(minHeight: 28)
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             .foregroundStyle(palette.accent)
-            .accessibilityLabel("Transcrição, " + audio.mode.rawValue)
+            .accessibilityLabel(ui("Transcrição, ") + ui(audio.mode.rawValue))
         }
     }
 }
@@ -59,8 +59,8 @@ struct AudioPanel: View {
     private var waiting: some View {
         VStack(spacing: 14) {
             ProgressView().controlSize(.small)
-            Text("Escolha um aplicativo no seletor do macOS.")
-            Button("Cancelar") { audio.end() }
+            Text(ui("Escolha um aplicativo no seletor do macOS."))
+            Button(ui("Cancelar")) { audio.end() }
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -70,24 +70,24 @@ struct AudioPanel: View {
                 Label(audio.source?.name ?? "", systemImage: "waveform")
                     .lineLimit(1).truncationMode(.middle)
                 Spacer()
-                Button("Trocar") { audio.choose() }.buttonStyle(.plain).foregroundStyle(palette.accent)
+                Button(ui("Trocar")) { audio.choose() }.buttonStyle(.plain).foregroundStyle(palette.accent)
             }
             .padding(.horizontal, 12).frame(height: 38)
             .background(palette.control, in: RoundedRectangle(cornerRadius: 10))
             TranscriptionMenu(audio: audio, palette: palette)
             if audio.mode == .apple { InterviewProfileMenu(model: model) }
             Text(audio.mode == .openAI
-                 ? "O áudio de todas as abas do app será enviado à OpenAI. API paga. Sem microfone."
-                 : audio.mode == .apple ? "Inclui todas as abas do app. Sem envio de áudio. O macOS pode baixar o modelo de inglês."
-                 : "Inclui todas as abas do app. Sem microfone ou envio de áudio.")
+                 ? ui("O áudio de todas as abas do app será enviado à OpenAI. API paga. Sem microfone.")
+                 : audio.mode == .apple ? ui("Inclui todas as abas do app. Sem envio de áudio. O macOS pode baixar o modelo de inglês.")
+                 : ui("Inclui todas as abas do app. Sem microfone ou envio de áudio."))
                 .font(.system(size: 12)).foregroundStyle(palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            Toggle("Tenho autorização para captar esse áudio", isOn: Bindable(audio).authorized)
+            Toggle(ui("Tenho autorização para captar esse áudio"), isOn: Bindable(audio).authorized)
                 .toggleStyle(.checkbox).font(.system(size: 12))
             Spacer(minLength: 0)
             HStack {
-                Button("Voltar") { audio.end() }.buttonStyle(.plain).frame(width: 64)
-                primary(audio.startTitle, symbol: "waveform", enabled: audio.authorized) { audio.start() }
+                Button(ui("Voltar")) { audio.end() }.buttonStyle(.plain).frame(width: 64)
+                primary(ui(audio.startTitle), symbol: "waveform", enabled: audio.authorized) { audio.start() }
                     .disabled(!audio.authorized)
             }
         }.padding(.horizontal, 16).padding(.vertical, 12)
@@ -98,25 +98,25 @@ struct AudioPanel: View {
             Label(text, systemImage: symbol)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(enabled ? palette.onAccent : palette.text)
-                .frame(maxWidth: .infinity, minHeight: 38)
+                .frame(maxWidth: .infinity, minHeight: 42)
                 .background(enabled ? palette.accent : palette.control, in: RoundedRectangle(cornerRadius: 10))
         }.buttonStyle(.plain)
     }
 
     private func errorView(_ issue: CaptureFailure) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(audio.transcribing ? "Transcrição interrompida" : "Captura indisponível", systemImage: "exclamationmark.triangle")
+            Label(audio.transcribing ? ui("Transcrição interrompida") : ui("Captura indisponível"), systemImage: "exclamationmark.triangle")
                 .font(.headline).foregroundStyle(palette.amber)
             if audio.canReconnect && audio.mode == .apple {
-                Text(issue == .backlog ? "A transcrição ficou atrasada." : "O transcritor da Apple parou.")
-                Text("O áudio pendente foi descartado. Retome a mesma fonte para continuar com as falas concluídas.")
+                Text(issue == .backlog ? ui("A transcrição ficou atrasada.") : ui("O transcritor da Apple parou."))
+                Text(ui("O áudio pendente foi descartado. Retome a mesma fonte para continuar com as falas concluídas."))
                     .foregroundStyle(palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(issue.message).fixedSize(horizontal: false, vertical: true)
+                Text(ui(issue.message)).fixedSize(horizontal: false, vertical: true)
             }
             if issue == .permission || issue == .start {
-                Button("Abrir Ajustes do Sistema") {
+                Button(ui("Abrir Ajustes do Sistema")) {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
                         NSWorkspace.shared.open(url)
                     }
@@ -124,31 +124,31 @@ struct AudioPanel: View {
             }
             Spacer(minLength: 0)
             HStack {
-                Button(audio.canReconnect ? "Encerrar" : "Voltar") { audio.end() }.buttonStyle(.plain).frame(width: 64)
+                Button(audio.canReconnect ? ui("Encerrar") : ui("Voltar")) { audio.end() }.buttonStyle(.plain).frame(width: 64)
                 if audio.canReconnect {
-                    primary(audio.mode == .apple ? "Retomar no Mac" : "Reconectar à OpenAI", symbol: "arrow.clockwise") {
+                    primary(audio.mode == .apple ? ui("Retomar no Mac") : ui("Reconectar à OpenAI"), symbol: "arrow.clockwise") {
                         audio.reconnect()
                     }
                 } else if issue == .englishMissing || issue == .appleSpeech || issue == .appleUnavailable {
-                    primary("Modelos da Apple", symbol: "waveform") {
+                    primary(ui("Modelos da Apple"), symbol: "waveform") {
                         audio.end()
                         model.settings(.apple)
                     }
                 } else if issue.needsSettings {
-                    primary("Revisar conexão", symbol: "key") {
+                    primary(ui("Revisar conexão"), symbol: "key") {
                         audio.end()
                         audio.setMode(.openAI)
                         model.settings(.cloud)
                     }
                 } else if audio.transcribing {
-                    primary("Preparar sessão", symbol: "arrow.clockwise") { audio.end() }
+                    primary(ui("Preparar sessão"), symbol: "arrow.clockwise") { audio.end() }
                 } else if audio.input == .system {
-                    primary("Tentar novamente", symbol: "arrow.clockwise") {
+                    primary(ui("Tentar novamente"), symbol: "arrow.clockwise") {
                         audio.end()
                         audio.startSystem()
                     }
                 } else if issue != .unavailable {
-                    primary("Escolher aplicativo", symbol: "arrow.clockwise") { audio.choose() }
+                    primary(ui("Escolher aplicativo"), symbol: "arrow.clockwise") { audio.choose() }
                 }
             }
         }.padding(16)
@@ -166,10 +166,10 @@ struct AudioPanel: View {
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Label(audio.source?.name ?? audio.input.rawValue, systemImage: audio.input == .system ? "speaker.wave.2" : "macwindow")
+                            Label(audio.sourceLabel, systemImage: audio.input == .system ? "speaker.wave.2" : "macwindow")
                                 .lineLimit(1).truncationMode(.middle)
                             Spacer()
-                            Text(audio.mode == .apple ? "Inglês · Neste Mac" : audio.transcribing ? "Inglês · OpenAI" : "Somente local").foregroundStyle(palette.muted).font(.caption)
+                            Text(audio.mode == .apple ? ui("Inglês · Neste Mac") : audio.transcribing ? ui("Inglês · OpenAI") : ui("Somente local")).foregroundStyle(palette.muted).font(.caption)
                         }
                         if audio.transcribing {
                             transcriptCard(reading, now: now)
@@ -184,20 +184,20 @@ struct AudioPanel: View {
                 }
                 palette.line.frame(height: 1)
                 HStack(spacing: 8) {
-                    Label(audio.status, systemImage: paused ? "pause.fill" : "waveform")
+                    Label(ui(audio.status), systemImage: paused ? "pause.fill" : "waveform")
                         .foregroundStyle(paused ? palette.amber : palette.accent)
                     Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
                         .foregroundStyle(palette.muted).monospacedDigit()
                     Spacer(minLength: 0)
                     if audio.canPause {
                         Button { model.togglePause() } label: {
-                            Label(paused ? "Retomar" : "Pausar", systemImage: paused ? "play.fill" : "pause.fill")
+                            Label(paused ? ui("Retomar") : ui("Pausar"), systemImage: paused ? "play.fill" : "pause.fill")
                                 .padding(.horizontal, 10).frame(height: 30)
                                 .foregroundStyle(paused ? palette.onAccent : palette.text)
                                 .background(paused ? palette.accent : palette.control, in: RoundedRectangle(cornerRadius: 8))
-                        }.buttonStyle(.plain).help(model.shortcuts.help(paused ? "Retomar" : "Pausar", .pause))
+                        }.buttonStyle(.plain).help(model.shortcuts.help(paused ? ui("Retomar") : ui("Pausar"), .pause))
                     }
-                    IconButton(symbol: "stop.fill", title: "Encerrar captura", action: model.endSession)
+                    IconButton(symbol: "stop.fill", title: ui("Encerrar captura"), action: model.endSession)
                         .disabled(audio.phase == .stopping)
                         .foregroundStyle(palette.coral).frame(width: 32, height: 30)
                         .background(palette.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
@@ -212,7 +212,7 @@ struct AudioPanel: View {
         let turns = audio.transcript.turns.filter { !$0.text.isEmpty }
         return VStack(alignment: .leading, spacing: 8) {
             if turns.isEmpty {
-                Text(audio.phase == .listening ? "Aguardando fala em inglês…" : audio.status)
+                Text(audio.phase == .listening ? ui("Aguardando fala em inglês…") : ui(audio.status))
                     .font(.system(size: 16, weight: .medium))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             } else {
@@ -262,8 +262,8 @@ struct AudioPanel: View {
                         .frame(width: 22, height: 22)
                 }
                 .buttonStyle(.plain)
-                .help("Usar esta fala como pergunta")
-                .accessibilityLabel("Usar como pergunta: " + turn.text)
+                .help(ui("Usar esta fala como pergunta"))
+                .accessibilityLabel(ui("Usar como pergunta: ") + turn.text)
             }
         } else { text }
     }
@@ -273,14 +273,14 @@ struct AudioPanel: View {
             Text("PT").font(.system(size: 10, weight: .bold)).foregroundStyle(palette.accent)
             switch audio.translation.result {
             case .waiting: EmptyView()
-            case .translating: Text("Traduzindo…")
+            case .translating: Text(ui("Traduzindo…"))
             case .text(let text): Text(verbatim: text).fixedSize(horizontal: false, vertical: true)
             case .needsLanguages:
-                Button("Preparar tradução no Mac") { model.settings(.apple) }
+                Button(ui("Preparar tradução no Mac")) { model.settings(.apple) }
                     .buttonStyle(.plain).foregroundStyle(palette.accent)
-            case .unavailable: Text("Tradução indisponível neste Mac")
+            case .unavailable: Text(ui("Tradução indisponível neste Mac"))
             case .failed:
-                Button("Tentar traduzir novamente") { audio.translation.refresh() }
+                Button(ui("Tentar traduzir novamente")) { audio.translation.refresh() }
                     .buttonStyle(.plain).foregroundStyle(palette.accent)
             }
         }.font(.system(size: 14)).foregroundStyle(palette.muted)
@@ -294,7 +294,7 @@ struct AudioPanel: View {
             Button { model.settings(.apple) } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "sparkles")
-                    Text(coach.status.rawValue).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(ui(coach.status.rawValue)).lineLimit(2).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
                 }
@@ -309,28 +309,28 @@ struct AudioPanel: View {
             palette.line.frame(height: 1)
             HStack(spacing: 6) {
                 if let gap = coach.gap {
-                    Label("Sem confirmação", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(palette.amber).help(gap.reason).accessibilityHint(gap.reason)
+                    Label(ui("Sem confirmação"), systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(palette.amber).help(ui(gap.reason)).accessibilityHint(ui(gap.reason))
                 } else {
-                    Label("Sugestão", systemImage: "sparkles").foregroundStyle(palette.accent)
+                    Label(ui("Sugestão"), systemImage: "sparkles").foregroundStyle(palette.accent)
                 }
                 if coach.busy { ProgressView().controlSize(.mini) }
                 Spacer(minLength: 0)
                 Menu {
                     ForEach(Style.allCases, id: \.self) { style in
-                        Button(style.rawValue) { coach.suggest(audio.transcript, style: style) }
+                        Button(ui(style.rawValue)) { coach.suggest(audio.transcript, style: style) }
                     }
-                } label: { Text(coach.style.rawValue) }
+                } label: { Text(ui(coach.style.rawValue)) }
                     .menuStyle(.borderlessButton).fixedSize().disabled(!ready)
                 Button { coach.suggest(audio.transcript) } label: {
-                    if coach.answer.isEmpty && !coach.busy { Text("Gerar") }
+                    if coach.answer.isEmpty && !coach.busy { Text(ui("Gerar")) }
                     else { Image(systemName: "arrow.clockwise") }
-                }.buttonStyle(.plain).accessibilityLabel("Gerar sugestão")
-                    .help(model.shortcuts.help("Gerar sugestão", .suggest))
+                }.buttonStyle(.plain).accessibilityLabel(ui("Gerar sugestão"))
+                    .help(model.shortcuts.help(ui("Gerar sugestão"), .suggest))
                     .disabled(!ready || coach.busy)
             }.font(.system(size: 12, weight: .medium))
             if let problem = coach.problem {
-                Text(problem).font(.caption).foregroundStyle(palette.amber)
+                Text(ui(problem)).font(.caption).foregroundStyle(palette.amber)
             } else if !coach.answer.isEmpty {
                 ScrollView {
                     Text(verbatim: coach.answer)
@@ -347,13 +347,13 @@ struct AudioPanel: View {
         let peak = reading == nil ? -120 : audio.peakHold
         return VStack(spacing: 9) {
             HStack {
-                Text("Nível de áudio").fontWeight(.medium)
+                Text(ui("Nível de áudio")).fontWeight(.medium)
                 Spacer()
                 Text(rms <= -90 ? "— dBFS" : String(format: "%.1f dBFS", rms))
                     .monospacedDigit().foregroundStyle(palette.accent)
             }
             if reduceMotion {
-                Text(rms < -65 ? "Sem sinal" : "Sinal presente")
+                Text(rms < -65 ? ui("Sem sinal") : ui("Sinal presente"))
                     .font(.caption).frame(height: 18)
             } else {
                 bars(rms: rms, peak: peak)
@@ -361,12 +361,12 @@ struct AudioPanel: View {
             HStack {
                 if let reading {
                     let rate = Double(reading.rate) / 1000
-                    Text("\(rate.formatted(.number.precision(.fractionLength(0...2)))) kHz · \(reading.channels == 2 ? "Estéreo" : "Mono")")
+                    Text("\(rate.formatted(.number.precision(.fractionLength(0...2)))) kHz · \(reading.channels == 2 ? ui("Estéreo") : "Mono")")
                 } else {
-                    Text("Microfone desligado")
+                    Text(ui("Microfone desligado"))
                 }
                 Spacer()
-                Text(peak <= -90 ? "Pico —" : String(format: "Pico %.1f dBFS", peak)).monospacedDigit()
+                Text(peak <= -90 ? ui("Pico —") : String(format: ui("Pico %.1f dBFS"), peak)).monospacedDigit()
             }.font(.caption).foregroundStyle(palette.muted)
         }
         .padding(12).background(palette.well, in: RoundedRectangle(cornerRadius: 14))
@@ -386,23 +386,23 @@ struct AudioPanel: View {
 
     private func hint(_ value: MeterReading?, now: TimeInterval) -> String {
         switch audio.phase {
-        case .paused: return "Captura pausada. O áudio deste intervalo será ignorado."
+        case .paused: return ui("Captura pausada. O áudio deste intervalo será ignorado.")
         case .listening:
             guard let value else {
-                if now - audio.startedAt < 2 { return "Aguardando áudio…" }
+                if now - audio.startedAt < 2 { return ui("Aguardando áudio…") }
                 return audio.input == .system
-                    ? "Sem amostras. Verifique o som do Mac e a permissão de áudio do sistema."
-                    : "Sem amostras. Confira a fonte ou selecione o app novamente."
+                    ? ui("Sem amostras. Verifique o som do Mac e a permissão de áudio do sistema.")
+                    : ui("Sem amostras. Confira a fonte ou selecione o app novamente.")
             }
-            if audio.peakHold >= -0.1 { return "Pico próximo ao limite. Verifique se o som está distorcido." }
+            if audio.peakHold >= -0.1 { return ui("Pico próximo ao limite. Verifique se o som está distorcido.") }
             if now - (audio.lastSignal ?? audio.startedAt) > 1.5 {
-                return "Sinal muito baixo. Verifique se há som na fonte."
+                return ui("Sinal muito baixo. Verifique se há som na fonte.")
             }
-            if audio.lastSignal == nil { return "Aguardando sinal…" }
-            if value.gaps > 0 { return "Sinal recebido · Descontinuidades detectadas: \(value.gaps)" }
-            if audio.transcribing { return "Sinal recebido · Microfone desligado" }
-            return "Sinal recebido. O áudio não é gravado nem enviado."
-        default: return audio.status
+            if audio.lastSignal == nil { return ui("Aguardando sinal…") }
+            if value.gaps > 0 { return String(format: ui("Sinal recebido · Descontinuidades detectadas: %d"), Int(value.gaps)) }
+            if audio.transcribing { return ui("Sinal recebido · Microfone desligado") }
+            return ui("Sinal recebido. O áudio não é gravado nem enviado.")
+        default: return ui(audio.status)
         }
     }
 }

@@ -1,0 +1,1 @@
+"NSAudioCaptureUsageDescription" = "Hearly transcribes Mac audio locally. The microphone stays off. Sending audio to OpenAI requires selecting and confirming cloud mode.";

@@ -2,7 +2,7 @@
 
 [Índice](README.md) · [Critérios de validação](docs/05-validacao.md)
 
-O build 0.6.0 prioriza transcrição e sugestões nativas no macOS 26 ou posterior. A validação interativa J1–J4 e A0–A3 continua parcial. As etapas 3 e 4 têm implementações locais com validação pendente em conversa. A etapa 5 inclui tradução, seleção de perguntas, perfis múltiplos, importação revisável e atalhos globais. A etapa 6 começou com testes de continuidade, latência e recuperação.
+O build 0.6.1 prioriza transcrição e sugestões nativas no macOS 26 ou posterior. A validação interativa J1–J4 e A0–A3 continua parcial. As etapas 3 e 4 têm implementações locais com validação pendente em conversa. A etapa 5 inclui tradução, seleção de perguntas, perfis múltiplos, importação revisável e atalhos globais. A etapa 6 começou com testes de continuidade, latência e recuperação.
 
 | Etapa | Entrega verificável | Condição para avançar |
 | --- | --- | --- |

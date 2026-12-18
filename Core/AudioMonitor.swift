@@ -83,9 +83,14 @@ final class AudioMonitor {
     }
     private(set) var mode = Mode.preferred
     var transcribing: Bool { mode != .meter }
+    var sourceLabel: String {
+        if input == .application, let source { return source.name }
+        return ui(input.rawValue)
+    }
+
     var startTitle: String {
         switch mode {
-        case .apple: "Transcrever no Mac"
+        case .apple: "Iniciar transcrição"
         case .meter: "Iniciar captura"
         case .openAI: "Enviar e transcrever"
         }
@@ -372,7 +377,7 @@ final class AudioMonitor {
         let reconnectable = recoverable(destination) && (mode == .openAI || phase == .listening || elapsed > 0)
         if destination != .paused && !reconnectable {
             if pendingTranscript == nil {
-                pendingTranscript = TranscriptExport(transcript)
+                pendingTranscript = TranscriptExport(transcript, language: InterfaceSettings.shared.language)
             }
             transcript = Transcript()
             elapsed = 0

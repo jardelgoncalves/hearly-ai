@@ -4,7 +4,13 @@
 
 Assistente pessoal de conversação em inglês para macOS. Durante uma entrevista autorizada ou um treino, o Hearly mostra a última pergunta e sugere como responder em inglês a partir do contexto que você forneceu.
 
-**Versão 0.6.0** — no macOS 26 ou posterior, o Hearly abre inativo com **Áudio do Mac** e **Apple · Local** selecionados. O microfone fica desligado. A transcrição e as sugestões nativas dispensam chave e cobrança de API. O macOS pode precisar de internet para preparar os modelos. Sistemas anteriores mantêm o medidor como padrão.
+**Versão 0.6.1** — no macOS 26 ou posterior, o Hearly abre inativo com **Áudio do Mac** e **Apple · Local** selecionados. O microfone fica desligado. A transcrição e as sugestões nativas dispensam chave e cobrança de API. O macOS pode precisar de internet para preparar os modelos. Sistemas anteriores mantêm o medidor como padrão.
+
+## Escolher o idioma da interface
+
+Em **Ajustes → Geral → Idioma do app**, escolha **Português** (padrão) ou **English**. Para voltar, use **Settings → General → App language**. A escolha é salva no Mac e vale imediatamente para os textos do Hearly. Os diálogos do sistema seguem as preferências do macOS.
+
+O idioma da interface não altera os perfis, a transcrição em inglês, o idioma das sugestões ou a tradução da pergunta para português. Em **Ajustes → Geral**, você também pode escolher o tema e ajustar o texto da resposta de 16 a 24 pt.
 
 ## Testar uma resposta sem capturar áudio
 
@@ -21,7 +27,7 @@ O treino usa o modelo local e o perfil indicado na janela. O app conserva até s
 
 1. Em **Ajustes → Apple**, confira a disponibilidade do inglês dos EUA e do Apple Intelligence. O primeiro uso do transcritor também pode preparar o idioma. A captura começa depois dessa preparação.
 2. Em **Ajustes → Perfis → Novo perfil**, informe um nome, a vaga, o nível de inglês e experiências reais. Clique em **Salvar e usar** ou escolha **Sem perfil** no painel.
-3. Reproduza uma pergunta em inglês de uma gravação própria e clique em **Transcrever no Mac** antes de começar a fala. Abas e alertas podem entrar no áudio global. Para limitar a fonte, use **Fonte → Um aplicativo**. Em uma entrevista, confirme a autorização dos participantes para captura e assistência.
+3. Reproduza uma pergunta em inglês de uma gravação própria e clique em **Iniciar transcrição** antes de começar a fala. Abas e alertas podem entrar no áudio global. Para limitar a fonte, use **Fonte → Um aplicativo**. Em uma entrevista, confirme a autorização dos participantes para captura e assistência.
 4. O texto verde é provisório. Com o Apple Intelligence pronto, o Hearly sugere uma resposta em inglês ao identificar uma pergunta concluída. Use **Gerar** para pedir uma sugestão manualmente ou a seta circular para tentar outra versão. Escolha **Natural**, **Curta** ou **Tópicos**. Role o texto ou expanda o painel para ler respostas longas. Confira os fatos antes de usá-las.
 5. **Pausar** interrompe captura e geração. **Encerrar** interrompe a captura e abre a revisão se houver texto. O perfil salvo permanece no Mac.
 
@@ -35,7 +41,7 @@ Encerre pelo quadrado de parada ou pelo menu da onda. O Hearly interrompe a capt
 - **Salvar como…** abre o seletor do macOS. Escolha o nome e a pasta. Se cancelar ou ocorrer um erro, a revisão continuará disponível.
 - **Descartar** pede confirmação e apaga o texto da memória. Antes de sair com texto pendente, o app oferece a opção de revisar.
 
-O arquivo inclui o texto reconhecido da sessão inteira na ordem da conversa. O marcador `[Parcial]` identifica falas ainda provisórias ao encerrar. Pausas e reconexões descartam parciais anteriores à interrupção. Áudio, perfil, sugestões e traduções ficam fora do TXT. O arquivo salvo permanece no destino escolhido até você apagá-lo. Prefira uma pasta privada e verifique se ela sincroniza com a nuvem.
+O arquivo inclui o texto reconhecido da sessão inteira na ordem da conversa. O marcador `[Parcial]` ou `[Partial]`, conforme o idioma ao encerrar, identifica falas ainda provisórias ao encerrar. Pausas e reconexões descartam parciais anteriores à interrupção. Áudio, perfil, sugestões e traduções ficam fora do TXT. O arquivo salvo permanece no destino escolhido até você apagá-lo. Prefira uma pasta privada e verifique se ela sincroniza com a nuvem.
 
 ## Ajustar o painel
 

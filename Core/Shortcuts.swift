@@ -56,12 +56,12 @@ enum ShortcutIssue: Error, Equatable {
     case system, occupied, unavailable
     case duplicate(SessionCommand)
 
-    var message: String {
+    @MainActor var displayMessage: String {
         switch self {
-        case .system: "O macOS usa essa combinação."
-        case .occupied: "Outro app já registrou essa combinação."
-        case .unavailable: "O macOS recusou esse atalho."
-        case .duplicate(let action): "Essa combinação já está em “\(action.title)”."
+        case .system: ui("O macOS usa essa combinação.")
+        case .occupied: ui("Outro app já registrou essa combinação.")
+        case .unavailable: ui("O macOS recusou esse atalho.")
+        case .duplicate(let action): String(format: ui("Essa combinação já está em “%@”."), ui(action.title))
         }
     }
 }
@@ -76,7 +76,11 @@ enum ShortcutIssue: Error, Equatable {
     private let defaults: UserDefaults
     private(set) var bindings: [SessionCommand: Shortcut]
     private(set) var issues: [SessionCommand: ShortcutIssue] = [:]
-    private(set) var notice: String?
+    private var conflict: (Shortcut, ShortcutIssue)?
+    var notice: String? {
+        guard let (shortcut, issue) = conflict else { return nil }
+        return shortcut.label + " · " + issue.displayMessage + " " + ui("Escolha outra.")
+    }
     @ObservationIgnored private var registrar: (any ShortcutRegistrar)?
     @ObservationIgnored private var commands: Set<SessionCommand> = []
     @ObservationIgnored private var releases: [SessionCommand: ShortcutRegistrar.Release] = [:]
@@ -147,7 +151,7 @@ enum ShortcutIssue: Error, Equatable {
     }
 
     func change(_ command: SessionCommand, to value: Shortcut) {
-        notice = nil
+        conflict = nil
         guard value != self[command] || issues[command] != nil else { return }
         // Test the new combination before surrendering a working one.
         do {
@@ -160,14 +164,14 @@ enum ShortcutIssue: Error, Equatable {
             save()
         } catch {
             let issue = error as? ShortcutIssue ?? .unavailable
-            notice = "\(value.label) · \(issue.message) Escolha outra."
+            conflict = (value, issue)
         }
     }
 
     func restoreDefaults() {
         let current = commands
         activate([])
-        notice = nil
+        conflict = nil
         for command in SessionCommand.allCases { bindings[command] = command.standard }
         save()
         activate(current)

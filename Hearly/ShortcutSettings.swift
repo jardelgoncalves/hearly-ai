@@ -6,11 +6,11 @@ struct ShortcutSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Atalhos globais").font(.title3.bold())
+                Text(ui("Atalhos globais")).font(.title3.bold())
                 Spacer()
-                Button("Restaurar padrões") { shortcuts.restoreDefaults() }
+                Button(ui("Restaurar padrões")) { shortcuts.restoreDefaults() }
             }
-            Text("Use os atalhos mesmo com outro app em foco. Só o painel tem atalho fora de uma sessão.")
+            Text(ui("Use os atalhos mesmo com outro app em foco. Só o painel tem atalho fora de uma sessão."))
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ScrollView {
@@ -49,28 +49,28 @@ struct ShortcutSettings: View {
     private func row(_ command: SessionCommand) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Toggle(command.title, isOn: binding(command, \.enabled))
+                Toggle(ui(command.title), isOn: binding(command, \.enabled))
                     .toggleStyle(.switch).controlSize(.small).labelsHidden()
-                    .accessibilityLabel(command.title)
-                Text(command.title).lineLimit(1)
+                    .accessibilityLabel(ui(command.title))
+                Text(ui(command.title)).lineLimit(1)
                 Spacer(minLength: 0)
-                Picker("Modificadores", selection: binding(command, \.modifiers)) {
+                Picker(ui("Modificadores"), selection: binding(command, \.modifiers)) {
                     ForEach(Shortcut.Modifiers.allCases, id: \.self) { flags in
                         Text(flags.rawValue).tag(flags).accessibilityLabel(flags.name)
                     }
                 }.labelsHidden().frame(width: 94)
                     .help(shortcuts[command].modifiers.name)
-                    .accessibilityLabel("Modificadores para " + command.title)
-                Picker("Tecla", selection: binding(command, \.key)) {
+                    .accessibilityLabel(ui("Modificadores para ") + ui(command.title))
+                Picker(ui("Tecla"), selection: binding(command, \.key)) {
                     ForEach(Shortcut.keys, id: \.self) { Text($0).tag($0) }
                 }.labelsHidden().frame(width: 58)
-                    .accessibilityLabel("Tecla para " + command.title)
+                    .accessibilityLabel(ui("Tecla para ") + ui(command.title))
             }.frame(minHeight: 44)
             if let issue = shortcuts.issues[command] {
                 HStack {
-                    Text(issue.message).font(.caption).foregroundStyle(.orange)
+                    Text(issue.displayMessage).font(.caption).foregroundStyle(.orange)
                     Spacer()
-                    Button("Tentar de novo") { shortcuts.change(command, to: shortcuts[command]) }
+                    Button(ui("Tentar de novo")) { shortcuts.change(command, to: shortcuts[command]) }
                         .controlSize(.small)
                 }.padding(.bottom, 6)
             }
