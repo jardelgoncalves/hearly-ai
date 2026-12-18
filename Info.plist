@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>O Hearly transcreve o som do Mac localmente. O microfone fica desligado. O envio à OpenAI exige selecionar e confirmar o modo de nuvem.</string>
+</dict>
+</plist>

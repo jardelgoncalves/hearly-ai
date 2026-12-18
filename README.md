@@ -1,0 +1,94 @@
+# ![Hearly — Entrevistas em inglês no macOS](docs/assets/hearly.svg)
+
+<p align="center">
+  <strong>Acompanhe a pergunta em inglês. Responda com exemplos da sua experiência.</strong>
+</p>
+
+<p align="center">
+  <a href="#primeiros-passos">Primeiros passos</a> ·
+  <a href="docs/guia.md">Guia de uso</a> ·
+  <a href="docs/05-validacao.md">Testes</a> ·
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
+
+O **Hearly** vive na barra de menus do Mac. Durante uma entrevista autorizada, ele transcreve o que você ouve e sugere uma resposta em inglês com base no perfil que você preparou para a vaga. Antes da chamada, você pode praticar por texto.
+
+<table>
+  <tr>
+    <th width="50%">Durante a conversa</th>
+    <th width="50%">Antes da entrevista</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/assets/painel.png" width="100%" alt="Painel compacto escuro com uma pergunta sobre o último projeto e uma sugestão em inglês"></td>
+    <td valign="top"><img src="docs/assets/treino.png" width="100%" alt="Treino no tema claro com resposta curta e opção de perguntar And why?"></td>
+  </tr>
+  <tr>
+    <td>Trave a leitura no cadeado enquanto termina de responder. Clique em <strong>Ver nova</strong> quando quiser avançar.</td>
+    <td>Digite uma pergunta, ensaie a resposta e experimente <strong>And why?</strong> para praticar a justificativa.</td>
+  </tr>
+</table>
+
+<sub>Prévias da interface nativa com dados fictícios · v0.5.7 · Swift 6 · SwiftUI</sub>
+
+## Uma pergunta, três formas de responder
+
+Imagine que o entrevistador pergunte *“How did you improve the checkout?”*. Com o mesmo exemplo no perfil, você pode escolher quanto texto quer ler.
+
+| Estilo | Exemplo ilustrativo |
+| --- | --- |
+| **Curta** | I simplified the shipping form. |
+| **Natural** | I simplified the shipping form and tested the new flow with our support team. |
+| **Tópicos** | Shipping form · Simpler flow · Tests with support |
+
+- **Um perfil por vaga.** Importe um currículo em PDF ou TXT e revise quais experiências entram no contexto.
+- **Perguntas com pausas.** O Hearly reúne trechos de uma pergunta e pode atualizar a sugestão quando o entrevistador acrescenta detalhes.
+- **Tradução sob demanda.** Expanda o painel para ler a pergunta em português ou escolher outra fala da conversa.
+
+## Primeiros passos
+
+Abra o [projeto](Hearly.xcodeproj) no Xcode com o SDK do macOS 26 ou superior. Selecione **Hearly → My Mac** e pressione **⌘R**. O app abre com a captura desligada.
+
+| Para experimentar | Requisitos |
+| --- | --- |
+| Simulação e medidor de áudio | macOS 15 ou posterior |
+| Transcrição nativa | macOS 26 ou posterior e modelo de inglês dos EUA |
+| Sugestões locais e treino por texto | Apple Intelligence disponível no Mac |
+| Tradução local | Pacotes de inglês e português instalados |
+
+**Experimente sem áudio** em **Fonte → Simulação → Iniciar simulação**. Para gerar uma resposta personalizada, configure **Ajustes → Perfis** e abra **Ajustes → Apple → Testar por texto**.
+
+<details>
+<summary><strong>Compilar e testar pelo Terminal</strong></summary>
+
+Na raiz do repositório, com o Xcode completo selecionado, execute
+
+```sh
+xcodebuild -project Hearly.xcodeproj -scheme Hearly -configuration Debug -destination 'platform=macOS' -derivedDataPath .build build test
+open .build/Build/Products/Debug/Hearly.app
+```
+
+</details>
+
+## Atalhos globais
+
+| Atalho padrão | Ação |
+| --- | --- |
+| ⌃⌘H | Mostrar ou recolher o painel |
+| ⌃⌘P | Pausar ou retomar |
+| ⌃⌘E | Expandir ou compactar |
+| ⌃⌘R | Gerar outra sugestão |
+
+Personalize as teclas em **Ajustes → Atalhos**. Nenhum atalho inicia uma captura.
+
+## Privacidade e limites
+
+> [!IMPORTANT]
+> Use a captura com autorização. **Áudio do Mac** inclui outras abas e alertas. O microfone fica desligado. Para limitar a fonte, escolha **Um aplicativo**.
+
+O modo padrão em Macs compatíveis é **Apple · Local**. A transcrição e as sugestões rodam no Mac, sem chave de API. O macOS pode baixar os modelos. O Hearly mantém a conversa em memória durante a sessão e salva os perfis localmente. A [transcrição opcional pela OpenAI](docs/guia.md#transcrição-opcional-pela-openai) envia áudio ao serviço e pode gerar cobranças.
+
+Revise as sugestões antes de usá-las. O modelo pode acrescentar detalhes ao seu relato. Os [testes com voz sintetizada](docs/05-validacao.md) ainda precisam ser complementados por entrevistas reais autorizadas.
+
+## Explore o projeto
+
+[Guia de uso](docs/guia.md) · [Produto](docs/01-produto.md) · [Interface](docs/02-interface.md) · [Protótipo](docs/prototipo/index.html) · [Arquitetura](docs/03-arquitetura.md) · [Sugestões](docs/04-sugestoes.md) · [Validação](docs/05-validacao.md) · [Roadmap](ROADMAP.md)

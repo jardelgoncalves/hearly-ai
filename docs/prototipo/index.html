@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Hearly · Prévia de interface</title>
+<link rel="stylesheet" href="estilo.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M2 10v4M7 4v16M12 8v8M17 2v20M22 9v6" stroke-width="2.8"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M20 10h-6V4m0 6 7-7M10 20v-6H4m6 0-7 7"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+<symbol id="hide" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="speech" viewBox="0 0 24 24"><path d="M21 11.5a9 8.5 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.6-4.7A8 8 0 0 1 3 11.5a9 8.5 0 1 1 18 0Z"/><path d="M8 11.5h.2m3.8 0h.2m3.8 0h.2" stroke-width="2.5"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M10 3Q11.6 11 19 12.5 11.5 14 10 22 8.5 14 1 12.5 8.5 11 10 3Z" fill="currentColor" stroke-width="1"/><path d="M19 2v6m-3-3h6"/></symbol>
+<symbol id="retry" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect width="13" height="13" x="5.5" y="5.5" rx="3" fill="currentColor"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6m2-2v5l3 2"/></symbol>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M1 8Q12-1 23 8M5 12q7-6 14 0m-11 4q4-3.5 8 0m-4 3h.1" stroke-width="2.6"/></symbol>
+<symbol id="battery" viewBox="0 0 24 24"><rect x="1" y="6" width="19" height="12" rx="3" stroke-width="1.3"/><path d="M4 9h12v6H4zM22 11v2" fill="currentColor"/></symbol>
+</defs>
+</svg>
+<header id="bar">
+  <div class="system" aria-hidden="true"><b>Finder</b><span>Arquivo</span><span>Editar</span><span>Visualizar</span><span>Ir</span><span>Janela</span><span>Ajuda</span></div>
+  <button id="tray" aria-controls="panel"><svg><use href="#mark"/></svg><span id="dot"></span></button>
+  <div class="system" aria-hidden="true"><svg class="battery"><use href="#battery"/></svg><svg><use href="#wifi"/></svg><svg><use href="#sliders"/></svg><time id="clock"></time></div>
+</header>
+<nav id="quickMenu" aria-label="Ações do Hearly" hidden>
+  <button id="menuShow">Mostrar Hearly</button>
+  <button id="menuPause">Pausar sessão</button>
+  <button id="menuEnd">Encerrar sessão</button>
+  <button id="menuSettings">Ajustes…</button>
+</nav>
+<main id="panel" aria-label="Hearly" data-theme="dark">
+  <header id="handle">
+    <svg class="logo"><use href="#mark"/></svg><strong>Hearly</strong>
+    <button id="size" title="Expandir" aria-label="Expandir"><svg><use href="#expand"/></svg></button>
+    <button id="settings" title="Ajustes" aria-label="Ajustes"><svg><use href="#sliders"/></svg></button>
+    <button id="hidePanel" title="Recolher" aria-label="Recolher"><svg><use href="#hide"/></svg></button>
+  </header>
+  <section id="live">
+    <div id="content" tabindex="0" aria-label="Pergunta e sugestão">
+      <div class="extra profileRow"><span id="profileName"></span><button id="past"><svg><use href="#history"/></svg><span>Conversa</span></button></div>
+      <div id="previous" hidden><div class="eyebrow">Turno anterior</div><p lang="en" id="last"></p><div class="eyebrow">Sugestão anterior</div><p lang="en" id="lastReply"></p></div>
+      <div id="current">
+        <div class="eyebrow"><svg><use href="#speech"/></svg>Entrevistador</div>
+        <p id="question" lang="en"></p>
+        <p class="extra" id="translation"></p>
+        <article>
+          <div class="row">
+            <div class="eyebrow"><svg><use href="#spark"/></svg>Sugestão</div>
+            <div class="picker"><select id="mode" aria-label="Estilo da resposta"><option>Natural</option><option>Curta</option><option>Tópicos</option></select><svg><use href="#down"/></svg></div>
+            <button id="retry" aria-label="Outra versão" title="Outra versão"><svg><use href="#retry"/></svg></button>
+          </div>
+          <p id="answer" lang="en" aria-live="polite"></p>
+        </article>
+      </div>
+    </div>
+    <button id="more" hidden>Ver mais<svg><use href="#down"/></svg></button>
+    <footer><div id="status" role="status"><svg><use href="#mark"/></svg><span>Ouvindo</span></div><time id="duration">04:12</time>
+      <button id="toggle"><svg><use href="#pause"/></svg><span>Pausar</span></button>
+      <button id="end" title="Encerrar sessão" aria-label="Encerrar sessão"><svg><use href="#stop"/></svg></button>
+    </footer>
+  </section>
+  <section id="preferences" hidden>
+    <h1>Ajustes rápidos</h1>
+    <label>Aparência<select id="theme"><option value="dark">Escura</option><option value="light">Clara</option><option value="system">Sistema</option></select></label>
+    <label>Resposta <input id="font" type="range" min="16" max="24" value="18"><output id="points" for="font">18 pt</output></label>
+    <label>Tradução ao expandir<input type="checkbox" id="translate" checked></label>
+    <button class="primary" id="done">Concluir</button>
+  </section>
+  <section id="home" hidden>
+    <h1>Preparar sessão</h1>
+    <label>Perfil<select id="profile"><option>Frontend</option><option>Trabalho em equipe</option></select></label>
+    <label>Fonte<span>Áudio simulado</span></label>
+    <p>Esta prévia usa falas fictícias. Microfone desligado e nenhum dado enviado.</p>
+    <button id="start" class="primary"><svg><use href="#play"/></svg>Iniciar simulação</button>
+  </section>
+</main>
+<aside><strong>Hearly</strong> <span>Prévia interativa · Áudio simulado</span></aside>
+</body>
+</html>
