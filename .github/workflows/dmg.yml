@@ -1,0 +1,33 @@
+name: Gerar DMG
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Compilar, empacotar e verificar
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: bash Tools/package-dmg.sh
+      - name: Disponibilizar instalador e SHA-256
+        uses: actions/upload-artifact@v7
+        with:
+          name: Hearly-macOS-arm64
+          path: |
+            .build/dist/*.dmg
+            .build/dist/*.dmg.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

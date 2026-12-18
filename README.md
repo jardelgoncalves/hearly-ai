@@ -46,6 +46,21 @@ Imagine que o entrevistador pergunte *“How did you improve the checkout?”*. 
 
 ## Primeiros passos
 
+### Instalar pelo DMG em Macs com Apple Silicon
+
+Abra [Gerar DMG no GitHub Actions](https://github.com/jardelgoncalves/hearly-ai/actions/workflows/dmg.yml), selecione uma execução concluída e baixe **Hearly-macOS-arm64** em **Artifacts**. Extraia o ZIP, abra o DMG e arraste o Hearly para **Applications**.
+
+O pacote de teste usa assinatura local, sem Developer ID ou notarização da Apple. O macOS pode bloquear a abertura. Nesse caso, use a compilação pelo Xcode abaixo.
+
+<details>
+<summary><strong>Gerar um novo instalador</strong></summary>
+
+Use **Run workflow** na página da automação ou envie uma tag correspondente à versão do projeto, como `v0.5.7`. O GitHub mantém o pacote e o arquivo SHA-256 por 14 dias. Para gerar ambos no Mac, execute `bash Tools/package-dmg.sh` na raiz do projeto. Os arquivos ficam em `.build/dist/`.
+
+</details>
+
+### Compilar pelo Xcode
+
 Abra o [projeto](Hearly.xcodeproj) no Xcode com o SDK do macOS 26 ou superior. Selecione **Hearly → My Mac** e pressione **⌘R**. O app abre com a captura desligada.
 
 | Para experimentar | Requisitos |
