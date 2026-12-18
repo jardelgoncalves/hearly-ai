@@ -22,7 +22,7 @@ Em sistemas compatíveis a escolha inicial é **Apple · Local**. A transcriçã
 4. **Iniciar.** Pedir somente as permissões necessárias à fonte escolhida. Exibir “Conectando…” até a fonte e a transcrição estarem prontas. Se a fonte escolhida desaparecer, interromper e pedir nova seleção. Nunca mudar silenciosamente para todo o sistema.
 5. **Acompanhar.** Mostrar a fala parcial e depois a pergunta consolidada. Exibir a sugestão à medida que chega. Manter o texto legível enquanto a pessoa fala. No modo expandido, oferecer tradução e turnos recentes.
 6. **Ajustar.** Trocar a forma da resposta ou gerar outra versão sem apagar a pergunta. O painel não abre, muda de tamanho ou ganha foco ao receber conteúdo.
-7. **Concluir.** Encerrar interrompe as fontes, cancela as solicitações e descarta a conversa da memória. Voltar à tela inicial com o perfil selecionado. Sair do Hearly também realiza essa limpeza.
+7. **Concluir.** Encerrar interrompe as fontes e cancela as solicitações. Se houver transcrição, revisar e salvar em TXT ou descartar antes da próxima sessão.
 
 ## O que muda com cada comando
 
@@ -32,7 +32,7 @@ Em sistemas compatíveis a escolha inicial é **Apple · Local**. A transcriçã
 | Reabrir | Recupera a mesma janela, posição e modo. | Não cria outra conexão nem reinicia o relógio. |
 | Pausar | Mostra “Em pausa” e congela o relógio. | Para as fontes, cancela envios e geração. Preserva somente os turnos já aceitos em memória. |
 | Retomar | Passa por “Conectando…” e volta a “Ouvindo”. | Reinicia a partir do áudio atual. Não reenvia áudio anterior. |
-| Encerrar | Volta ao início, com o indicador inativo. | Libera a sessão e limpa dados transitórios. Não exige confirmação para parar. |
+| Encerrar | Interrompe a captura imediatamente. | Oferece revisão quando há texto e volta ao início após salvar ou descartar. |
 | Sair do Hearly | Remove painel e ícone. | Executa o encerramento mesmo com o painel oculto. |
 
 Ao pausar, descartar a fala incompleta. A ação manual para gerar novamente fica disponível ao retomar. A pausa não desfaz dados já enviados.

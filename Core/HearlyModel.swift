@@ -114,6 +114,8 @@ final class HearlyModel {
     var updateStatus: () -> Void = {}
     var updateLevel: () -> Void = {}
     var resizePanel: () -> Void = {}
+    var currentSize = PanelPreset.standard.size(expanded: false)
+    var applySize: (CGSize) -> Void = { _ in }
     var hidePanel: () -> Void = {}
     enum SettingsTab: String, CaseIterable {
         case general = "Geral", profile = "Perfis", apple = "Apple", cloud = "OpenAI", shortcuts = "Atalhos"

@@ -113,7 +113,7 @@ func stylesAndEnd(profile: Profile) {
                                    topLeft: CGPoint(x: 1580, y: 1550))
     #expect(screen.contains(result))
     #expect(result.maxX == -12)
-    #expect(result.size == CGSize(width: 600, height: 520))
+    #expect(result.size == CGSize(width: 900, height: 520))
 }
 
 @MainActor @Test func panelAndMenuUseTheSameSession() {
@@ -140,4 +140,17 @@ func stylesAndEnd(profile: Profile) {
     #expect(phases == [.playing, .paused, .playing, .idle])
     #expect(!model.expanded)
     #expect(resizeCount == 2)
+}
+
+@Test func presetsFitBothModesAndKeepThePanelOnScreen() {
+    let screen = CGRect(x: 0, y: 0, width: 1024, height: 600)
+    for preset in PanelPreset.allCases {
+        let small = preset.size(expanded: false)
+        let large = preset.size(expanded: true)
+        #expect(large.width > small.width && large.height > small.height)
+        let result = PanelLayout.resized(CGRect(x: 400, y: 300, width: 400, height: 280),
+                                         to: large, visible: screen)
+        #expect(screen.contains(result))
+    }
+    #expect(PanelPreset.standard.size(expanded: false) == CGSize(width: 480, height: 390))
 }

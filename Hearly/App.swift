@@ -18,7 +18,7 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private let model = HearlyModel()
-    private let panel = SessionPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 320),
+    private let panel = SessionPanel(contentRect: NSRect(origin: .zero, size: PanelPreset.standard.size(expanded: false)),
                                      styleMask: [.borderless, .nonactivatingPanel, .resizable],
                                      backing: .buffered, defer: false)
     private var item: NSStatusItem?
@@ -31,6 +31,11 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         model.updateStatus = { [weak self] in self?.refreshStatus() }
         model.updateLevel = { [weak self] in self?.applyLevel() }
         model.resizePanel = { [weak self] in self?.resizePanel() }
+        model.applySize = { [weak self] size in
+            guard let self, let screen = panel.screen ?? NSScreen.main else { return }
+            applyFrame(PanelLayout.resized(panel.frame, to: size, visible: screen.visibleFrame))
+            rememberSize()
+        }
         model.panelIsVisible = { [weak self] in self?.panel.isVisible ?? false }
         model.showPanel = { [weak self] in self?.showPanel() }
         model.hidePanel = { [weak self] in self?.panel.orderOut(nil) }
@@ -88,10 +93,27 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         if !audio.isMonitoring && !model.session.active { model.expanded = false }
         if case .failed = audio.phase { showPanel() }
+        if audio.phase == .idle && audio.pendingTranscript != nil { showPanel() }
         refreshStatus()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if model.audio.pendingTranscript != nil || !model.audio.transcript.allTurns.isEmpty {
+            let alert = NSAlert()
+            alert.messageText = "Sair sem salvar a transcrição?"
+            alert.informativeText = "Ao sair, a transcrição em memória será descartada."
+            alert.addButton(withTitle: "Revisar antes de sair")
+            alert.addButton(withTitle: "Sair sem salvar")
+            alert.addButton(withTitle: "Cancelar")
+            switch alert.runModal() {
+            case .alertFirstButtonReturn:
+                if model.audio.phase != .idle { model.endSession() }
+                showPanel()
+                return .terminateCancel
+            case .alertSecondButtonReturn: break
+            default: return .terminateCancel
+            }
+        }
         guard model.audio.mayBeCapturing else { return .terminateNow }
         model.audio.end()
         Task {
@@ -210,7 +232,7 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
             add(model.session.phase == .paused ? "Retomar simulação" : "Pausar simulação", #selector(togglePause), .pause)
             add("Encerrar simulação", #selector(endSession))
         } else {
-            add("Preparar sessão…", #selector(prepare))
+            add(audio.pendingTranscript == nil ? "Preparar sessão…" : "Revisar transcrição…", #selector(prepare))
         }
         if model.shortcutCommands.contains(.expand) {
             add(model.expanded ? "Modo compacto" : "Expandir", #selector(toggleExpanded), .expand)
@@ -239,7 +261,7 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func showSettings() {
         if settings == nil {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 430),
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 500),
                                   styleMask: [.titled, .closable], backing: .buffered, defer: false)
             window.title = "Ajustes do Hearly"
             window.isReleasedWhenClosed = false
@@ -263,7 +285,7 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func size(on screen: NSScreen) -> CGSize {
         let key = "size.\(screenID(screen)).\(mode)"
         if let value = defaults.string(forKey: key) { return NSSizeFromString(value) }
-        return model.expanded ? CGSize(width: 460, height: 500) : CGSize(width: 400, height: 320)
+        return PanelPreset.standard.size(expanded: model.expanded)
     }
 
     private func restoreFrame() {
@@ -288,6 +310,7 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func applyFrame(_ frame: CGRect) {
+        model.currentSize = frame.size
         guard panel.frame != frame else { return }
         applyingFrame = true
         panel.setFrame(frame, display: true)
@@ -303,7 +326,9 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidChangeScreenParameters(_ notification: Notification) { fitToScreen() }
 
-    func windowDidMove(_ notification: Notification) {
+    func windowDidMove(_ notification: Notification) { rememberPosition() }
+
+    private func rememberPosition() {
         guard !applyingFrame, panel.isVisible, let screen = panel.screen else { return }
         let id = screenID(screen)
         let point = CGPoint(x: panel.frame.minX - screen.visibleFrame.minX,
@@ -314,8 +339,12 @@ final class HearlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func windowDidEndLiveResize(_ notification: Notification) {
         fitToScreen()
+        rememberSize()
+    }
+
+    private func rememberSize() {
         guard let screen = panel.screen else { return }
         defaults.set(NSStringFromSize(panel.frame.size), forKey: "size.\(screenID(screen)).\(mode)")
-        windowDidMove(notification)
+        rememberPosition()
     }
 }

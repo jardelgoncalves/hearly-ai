@@ -126,7 +126,7 @@ struct SettingsView: View {
         }
         .tint(Palette(dark: (theme.scheme ?? systemScheme) == .dark).accent)
         .background(Color(nsColor: .windowBackgroundColor))
-        .frame(width: 480, height: 430)
+        .frame(width: 480, height: 500)
         .preferredColorScheme(theme.scheme)
     }
 
@@ -144,13 +144,18 @@ struct SettingsView: View {
                 Toggle("Traduzir a pergunta no modo expandido", isOn: $translate)
             }
             Section("Janela e barra de menus") {
+                LabeledContent("Tamanho da janela") { PanelSizeMenu(model: model, showSize: true) }
                 Toggle("Manter o painel sobre outras janelas", isOn: $model.pinned)
                 Toggle("Mostrar o ícone na barra de menus", isOn: $model.showIcon)
                     .disabled(model.audio.isMonitoring)
                 Text("Sem o ícone, abra o Hearly novamente pelo Finder para recuperar o painel.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            Button("Sair do Hearly") { NSApp.terminate(nil) }
+            HStack {
+                TranscriptFolderButton()
+                Spacer()
+                Button("Sair do Hearly") { NSApp.terminate(nil) }
+            }
         }
         .formStyle(.grouped)
     }
@@ -301,5 +306,43 @@ private struct AppleSettings: View {
         if languages == .installed { audio.translation.refresh() }
         audio.coach.refresh()
         busy = false
+    }
+}
+
+struct PanelSizeMenu: View {
+    let model: HearlyModel
+    var showSize = false
+
+    private func dimensions(_ size: CGSize) -> String {
+        "\(Int(size.width)) × \(Int(size.height))"
+    }
+
+    var body: some View {
+        Menu {
+            Text(model.expanded ? "Painel expandido" : "Painel compacto")
+            ForEach(PanelPreset.allCases, id: \.self) { preset in
+                let size = preset.size(expanded: model.expanded)
+                Button { model.applySize(size) } label: {
+                    let title = preset.rawValue + " · " + dimensions(size)
+                    if model.currentSize == size { Label(title, systemImage: "checkmark") }
+                    else { Text(title) }
+                }
+            }
+            Divider()
+            Text("Arraste as bordas para personalizar")
+        } label: {
+            if showSize {
+                Text(dimensions(model.currentSize))
+            } else {
+                Image(systemName: "rectangle.3.group")
+                    .font(.system(size: 14, weight: .medium)).frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(showSize ? .visible : .hidden)
+        .fixedSize()
+        .accessibilityLabel("Tamanho da janela")
+        .help("Tamanho da janela · " + dimensions(model.currentSize))
     }
 }

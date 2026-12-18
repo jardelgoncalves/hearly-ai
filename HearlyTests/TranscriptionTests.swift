@@ -186,3 +186,42 @@ func providerRefusalStopsBeforeCapture(code: String) async {
     #expect((11_600...12_000).contains(pcm.count))
     #expect(socket.sent.last == #"{"type":"input_audio_buffer.commit"}"#)
 }
+
+@Test func longSessionExportIncludesEarlySpeechWithoutExpandingLiveContext() throws {
+    var t = Transcript()
+    #expect(TranscriptExport(t) == nil)
+    for index in 1...130 {
+        t.replacePartial("Trecho \(index).", final: true)
+    }
+    #expect(t.turns.count == 60 && t.turns.first?.text == "Trecho 71.")
+    let export = try #require(TranscriptExport(t))
+    #expect(export.count == 130 && !export.hasPartial)
+    #expect(export.text.hasPrefix("Trecho 1.\n\n") && export.text.hasSuffix("Trecho 130.\n"))
+}
+
+@Test func cloudExportReplacesOldPartialInPlace() throws {
+    var t = Transcript()
+    t.apply(try event(#"{"type":"conversation.item.input_audio_transcription.delta","item_id":"first","delta":"Draft"}"#))
+    for index in 1...62 {
+        t.apply(RealtimeEvent(type: RealtimeEvent.completed, item_id: String(index), delta: nil,
+                              transcript: "Final", error: nil))
+    }
+    t.apply(try event(#"{"type":"conversation.item.input_audio_transcription.completed","item_id":"first","transcript":"Start"}"#))
+    let export = try #require(TranscriptExport(t))
+    #expect(export.count == 63 && export.text.hasPrefix("Start\n\n") && !export.hasPartial)
+}
+
+@Test func transcriptWritesUTF8WithoutOverwritingExistingFiles() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    var t = Transcript()
+    t.replacePartial("What’s your experience in São Paulo?", final: true)
+    let export = try #require(TranscriptExport(t))
+    let first = try export.save(in: folder)
+    let second = try export.save(in: folder)
+    #expect(first != second && first.pathExtension == "txt" && second.pathExtension == "txt")
+    let text = try String(contentsOf: first, encoding: .utf8)
+    #expect(text == "What’s your experience in São Paulo?\n")
+    #expect(throws: (any Error).self) { try export.save(in: first) }
+}

@@ -144,6 +144,12 @@ final class AudioMonitor {
         return AppleSpeech()
     }
     private(set) var transcript = Transcript()
+    private(set) var pendingTranscript: TranscriptExport?
+
+    func dismissTranscript() {
+        guard phase == .idle else { return }
+        pendingTranscript = nil
+    }
     @ObservationIgnored private var client: RealtimeClient?
     @ObservationIgnored var makeSocket: @MainActor () async throws -> any RealtimeSocket = { @MainActor in
         let key = try await APIKeyStore.shared.read()
@@ -211,13 +217,13 @@ final class AudioMonitor {
 
     /// Called only by the explicit start button on the system-audio screen.
     func startSystem(_ system: any AudioSource = SystemAudio()) {
-        guard input == .system, phase == .idle else { return }
+        guard input == .system, phase == .idle, pendingTranscript == nil else { return }
         source = system
         connect(system)
     }
 
     func choose() {
-        guard !isMonitoring, phase != .choosing, !canReconnect else { return }
+        guard !isMonitoring, phase != .choosing, !canReconnect, pendingTranscript == nil else { return }
         input = .application
         authorized = false
         source = nil
@@ -351,7 +357,6 @@ final class AudioMonitor {
         translation.clear()
         client?.close()
         client = nil
-        transcript.discardPending()
         if destination == .idle && mode == .openAI {
             mode = .preferred
         }
@@ -366,10 +371,15 @@ final class AudioMonitor {
         // keep only completed turns and the selected source for a manual retry.
         let reconnectable = recoverable(destination) && (mode == .openAI || phase == .listening || elapsed > 0)
         if destination != .paused && !reconnectable {
+            if pendingTranscript == nil {
+                pendingTranscript = TranscriptExport(transcript)
+            }
             transcript = Transcript()
             elapsed = 0
             authorized = false
             source = nil
+        } else {
+            transcript.discardPending()
         }
         guard mayBeCapturing else {
             phase = destination

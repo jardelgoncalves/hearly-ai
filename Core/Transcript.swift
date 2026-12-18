@@ -6,27 +6,27 @@ struct Transcript {
         var text = ""
         var final = false
     }
-    private(set) var turns: [Turn] = []
+    private(set) var allTurns: [Turn] = []
+    // Keep the visible conversation bounded without losing earlier speech on export.
+    var turns: [Turn] { Array(allTurns.suffix(60)) }
     private var candidate: (id: String, time: TimeInterval, pieces: Int, cue: InterviewCue)?
     private var partialStart: TimeInterval?
 
     mutating func appendQuestion(_ text: String) {
-        turns.append(Turn(id: UUID().uuidString, text: text, final: true))
-        if turns.count > 6 { turns.removeFirst() }
+        allTurns.append(Turn(id: UUID().uuidString, text: text, final: true))
+        if allTurns.count > 6 { allTurns.removeFirst() }
     }
 
     mutating func apply(_ event: RealtimeEvent) {
         guard let id = event.item_id, !id.isEmpty else { return }
-        if !turns.contains(where: { $0.id == id }) {
-            turns.append(Turn(id: id))
-            if turns.count > 60 { turns.removeFirst() }
-        }
-        guard let index = turns.firstIndex(where: { $0.id == id }), !turns[index].final else { return }
+        let index = allTurns.lastIndex(where: { $0.id == id }) ?? allTurns.count
+        if index == allTurns.count { allTurns.append(Turn(id: id)) }
+        guard !allTurns[index].final else { return }
         switch event.type {
-        case RealtimeEvent.partial: turns[index].text += event.delta ?? ""
+        case RealtimeEvent.partial: allTurns[index].text += event.delta ?? ""
         case RealtimeEvent.completed:
-            turns[index].text = event.transcript ?? turns[index].text
-            turns[index].final = true
+            allTurns[index].text = event.transcript ?? allTurns[index].text
+            allTurns[index].final = true
         default: break
         }
     }
@@ -34,8 +34,8 @@ struct Transcript {
     // Apple reports a replacement for the current phrase, unlike WebSocket deltas.
     mutating func replacePartial(_ text: String, final: Bool,
                                  now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
-        let id = turns.last.flatMap { $0.final ? nil : $0.id } ?? UUID().uuidString
-        if turns.last?.final == false { turns.removeLast() }
+        let id = allTurns.last.flatMap { $0.final ? nil : $0.id } ?? UUID().uuidString
+        if allTurns.last?.final == false { allTurns.removeLast() }
         let onset = partialStart ?? now
         partialStart = final || text.isEmpty ? nil : onset
         guard !text.isEmpty else { return }
@@ -44,7 +44,7 @@ struct Transcript {
             var pieces = 1
             // Measure the gap to the first partial, not to the end of a
             // potentially long continuation. Never extend it for "um".
-            if let candidate, let previous = turns.last, previous.id == candidate.id,
+            if let candidate, let previous = allTurns.last, previous.id == candidate.id,
                candidate.pieces < 3,
                (0...(candidate.cue == .fragment ? 6.0 : 2.5)).contains(onset - candidate.time) {
                 if InterviewCue.isHesitation(text) { return }
@@ -52,14 +52,13 @@ struct Transcript {
                     phrase = Self.join(previous.text, text, cue: candidate.cue)
                     pieces = candidate.pieces + 1
                     // A revised question gets a fresh ID for focus and translation.
-                    turns.removeLast()
+                    allTurns.removeLast()
                 }
             }
             let cue = InterviewCue(phrase)
             candidate = cue == .fragment || cue.requestsAnswer ? (id, now, pieces, cue) : nil
         }
-        turns.append(Turn(id: id, text: phrase, final: final))
-        if turns.count > 60 { turns.removeFirst() }
+        allTurns.append(Turn(id: id, text: phrase, final: final))
     }
 
     private static func join(_ first: String, _ next: String, cue: InterviewCue) -> String {
@@ -77,7 +76,7 @@ struct Transcript {
     mutating func discardPending() {
         candidate = nil
         partialStart = nil
-        turns.removeAll { !$0.final }
+        allTurns.removeAll { !$0.final }
     }
 }
 

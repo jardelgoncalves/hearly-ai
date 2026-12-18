@@ -1,9 +1,21 @@
 import CoreGraphics
 import Foundation
 
+enum PanelPreset: String, CaseIterable {
+    case small = "Pequeno", standard = "Padrão", large = "Grande"
+
+    func size(expanded: Bool) -> CGSize {
+        switch self {
+        case .small: expanded ? CGSize(width: 460, height: 500) : CGSize(width: 400, height: 320)
+        case .standard: expanded ? CGSize(width: 580, height: 560) : CGSize(width: 480, height: 390)
+        case .large: expanded ? CGSize(width: 760, height: 700) : CGSize(width: 620, height: 490)
+        }
+    }
+}
+
 enum PanelLayout {
     static let minimum = CGSize(width: 360, height: 280)
-    static let maximum = CGSize(width: 600, height: 680)
+    static let maximum = CGSize(width: 900, height: 860)
 
     static func frame(size: CGSize, visible: CGRect, topLeft: CGPoint) -> CGRect {
         let bounds = visible.insetBy(dx: 12, dy: 10)

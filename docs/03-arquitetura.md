@@ -19,6 +19,10 @@ O [seletor do ScreenCaptureKit](https://developer.apple.com/documentation/screen
 - `Core/AudioMonitor.swift` coordena indicadores, fonte, relógio e transcrição. Pausar invalida a geração atual e interrompe o fluxo. Retomar abre outro fluxo para o mesmo filtro. Se o sistema não aceitar o filtro anterior, o usuário precisa escolher novamente. Encerrar aguarda o início pendente e a parada antes de liberar outra sessão.
 - `Hearly/AudioPanel.swift` distingue silêncio, ausência de amostras e picos próximos ao limite. Não aplica ganho, normalização ou supressão de ruído.
 
+## Exportação local
+
+`Core/TranscriptExport.swift` reúne as falas em UTF-8. `Hearly/TranscriptReview.swift` oferece a pasta `Hearly/Transcrições` em Application Support do contêiner ou o seletor do sistema com acesso de leitura e escrita para arquivos escolhidos. O caminho do destino personalizado não é salvo. A revisão bloqueia outra captura até salvar ou descartar.
+
 ## Caminho nativo no macOS 26 ou posterior
 
 - Em **Apple · Local**, `Core/AppleSpeech.swift` consulta o modelo de inglês dos EUA do [SpeechAnalyzer](https://developer.apple.com/videos/play/wwdc2025/277/). O AssetInventory prepara o idioma antes de iniciar a fonte. A preparação pode exigir rede. O áudio não passa pelo WebSocket ou por um provedor externo.
@@ -55,7 +59,7 @@ O modo local não lê credenciais e não abre conexão. Ao confirmar **Enviar e 
 
 - `Core/SpeechAudio.swift` usa uma fila em memória limitada a um segundo. Faz a mistura mono com proteção para canais quase invertidos e converte para PCM16 a 24 kHz fora da fila de captura. O detector local de energia usa limiar aproximado de −54 dBFS, preserva 200 ms anteriores à fala e pede consolidação após 600 ms de pausa ou 20 s de áudio. Ruído contínuo e fala baixa podem afetar esses limites. Eles ainda precisam de calibração.
 - `Core/RealtimeClient.swift` envia áudio em Base64 e solicita a conclusão dos turnos. O modelo é `gpt-live-transcribe` com inglês e atraso baixo. A conexão tem limite inicial de 12 s e verificação periódica. Perda de rede ou atraso excessivo interrompe a captura. Não há retransmissão automática.
-- `Core/Transcript.swift` junta parciais pelo identificador da fala e substitui o texto pelo resultado final. Mantém até 60 turnos em memória. A pausa descarta turnos pendentes e mantém as conclusões. Retomar cria outra conexão e uma fila vazia. Encerrar limpa os turnos.
+- `Core/Transcript.swift` junta parciais pelo identificador da fala e substitui o texto pelo resultado final. Mantém a sessão em memória e expõe os 60 turnos recentes ao painel. A pausa descarta turnos pendentes e mantém as conclusões. Retomar cria outra conexão e uma fila vazia. Ao encerrar, o app prepara o texto para revisão e limpa os turnos.
 - `Core/APIKeyStore.swift` gerencia a chave pessoal no Keychain, sem sincronização. O campo protegido não exibe a chave salva. O app não registra mensagens brutas do provedor.
 
 Em 17/12/2026, o [preço de referência do modelo](https://developers.openai.com/api/docs/models/gpt-live-transcribe) é US$ 0,017 por minuto de áudio. Uma hora contínua enviada equivale a US$ 1,02. A [política da API](https://developers.openai.com/api/docs/guides/your-data/) lista para `/v1/realtime` retenção padrão de até 30 dias em registros de monitoramento de abuso, sem estado persistente de aplicação. A limpeza no Hearly não remove dados do provedor.
@@ -121,7 +125,7 @@ A sessão segue o ciclo `idle → preparing → listening ⇄ paused → idle`. 
 | Perfil e experiência | Preferências locais do app | Usar apenas o perfil ativo na geração local. Permitir editar e apagar. |
 | Chave pessoal | Keychain, sem sincronização | Usar apenas na autenticação com o provedor correspondente. Permitir substituir ou remover. |
 | Amostras de áudio | Fila limitada em memória | Enviar somente ao serviço de transcrição informado. Descartar após processamento, falha, pausa ou fim. |
-| Perguntas, respostas e tradução | Memória da sessão | Enviar o trecho necessário ao serviço escolhido. Limpar ao encerrar. Não salvar por padrão. |
+| Perguntas, respostas e tradução | Memória da sessão | Enviar o trecho necessário ao serviço escolhido. Conservar apenas a transcrição para revisão. Persistir em TXT apenas por escolha explícita. |
 | Métricas técnicas | Memória, sem texto ou áudio | Usar tempos, contadores e códigos de erro. Nunca registrar cabeçalhos, corpo de requisição ou currículo. |
 
 Desativar restauração automática de conteúdo sensível da janela. As políticas do provedor são independentes da limpeza local. Revisar preço, disponibilidade e retenção antes de cada troca de modelo. Somente o modo nativo oferece sugestões durante a captura. Comparar qualidade e latência usando exemplos autorizados.

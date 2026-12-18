@@ -28,7 +28,15 @@ O **Hearly** vive na barra de menus do Mac. Durante uma entrevista autorizada, e
   </tr>
 </table>
 
-<sub>Prévias da interface nativa com dados fictícios · v0.5.7 · Swift 6 · SwiftUI</sub>
+<sub>Prévias da interface nativa com dados fictícios · v0.6.0 · Swift 6 · SwiftUI</sub>
+
+## O que mudou na versão 0.6.0
+
+**Salve a transcrição ao encerrar.** Revise o texto e escolha a pasta do Hearly ou outro destino no Mac. O TXT inclui a sessão inteira, mesmo quando o painel mostra só os 60 trechos mais recentes. Você também pode descartar a conversa.
+
+<p align="center"><img src="docs/assets/transcricao.png" width="480" alt="Revisão da transcrição com opções de salvar na pasta do Hearly, escolher outro local ou descartar"></p>
+
+**Ajuste a janela.** Use o ícone de retângulos no cabeçalho ou **Ajustes → Geral → Tamanho da janela**. Escolha Pequeno, Padrão ou Grande. Para um tamanho personalizado, arraste as bordas. O painel compacto agora abre em 480 × 390 pt e o expandido em 580 × 560 pt, salvo se você já tiver um tamanho preferido.
 
 ## Uma pergunta, três formas de responder
 
@@ -55,7 +63,7 @@ O pacote de teste usa assinatura local, sem Developer ID ou notarização da App
 <details>
 <summary><strong>Gerar um novo instalador</strong></summary>
 
-Use **Run workflow** na página da automação ou envie uma tag correspondente à versão do projeto, como `v0.5.7`. O GitHub mantém o pacote e o arquivo SHA-256 por 14 dias. Para gerar ambos no Mac, execute `bash Tools/package-dmg.sh` na raiz do projeto. Os arquivos ficam em `.build/dist/`.
+Use **Run workflow** na página da automação ou envie uma tag correspondente à versão do projeto, como `v0.6.0`. O GitHub mantém o pacote e o arquivo SHA-256 por 14 dias. Para gerar ambos no Mac, execute `bash Tools/package-dmg.sh` na raiz do projeto. Os arquivos ficam em `.build/dist/`.
 
 </details>
 
@@ -100,7 +108,7 @@ Personalize as teclas em **Ajustes → Atalhos**. Nenhum atalho inicia uma captu
 > [!IMPORTANT]
 > Use a captura com autorização. **Áudio do Mac** inclui outras abas e alertas. O microfone fica desligado. Para limitar a fonte, escolha **Um aplicativo**.
 
-O modo padrão em Macs compatíveis é **Apple · Local**. A transcrição e as sugestões rodam no Mac, sem chave de API. O macOS pode baixar os modelos. O Hearly mantém a conversa em memória durante a sessão e salva os perfis localmente. A [transcrição opcional pela OpenAI](docs/guia.md#transcrição-opcional-pela-openai) envia áudio ao serviço e pode gerar cobranças.
+O modo padrão em Macs compatíveis é **Apple · Local**. A transcrição e as sugestões rodam no Mac, sem chave de API. O macOS pode baixar os modelos. Os perfis são locais. A transcrição fica em memória até você salvar ou descartar. O TXT contém texto simples e pode ser lido por quem tiver acesso à pasta. A [transcrição opcional pela OpenAI](docs/guia.md#transcrição-opcional-pela-openai) envia áudio ao serviço e pode gerar cobranças.
 
 Revise as sugestões antes de usá-las. O modelo pode acrescentar detalhes ao seu relato. Os [testes com voz sintetizada](docs/05-validacao.md) ainda precisam ser complementados por entrevistas reais autorizadas.
 

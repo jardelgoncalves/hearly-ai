@@ -4,7 +4,7 @@
 
 Assistente pessoal de conversação em inglês para macOS. Durante uma entrevista autorizada ou um treino, o Hearly mostra a última pergunta e sugere como responder em inglês a partir do contexto que você forneceu.
 
-**Versão 0.5.7** — no macOS 26 ou posterior, o Hearly abre inativo com **Áudio do Mac** e **Apple · Local** selecionados. O microfone fica desligado. A transcrição e as sugestões nativas dispensam chave e cobrança de API. O macOS pode precisar de internet para preparar os modelos. Sistemas anteriores mantêm o medidor como padrão.
+**Versão 0.6.0** — no macOS 26 ou posterior, o Hearly abre inativo com **Áudio do Mac** e **Apple · Local** selecionados. O microfone fica desligado. A transcrição e as sugestões nativas dispensam chave e cobrança de API. O macOS pode precisar de internet para preparar os modelos. Sistemas anteriores mantêm o medidor como padrão.
 
 ## Testar uma resposta sem capturar áudio
 
@@ -23,13 +23,33 @@ O treino usa o modelo local e o perfil indicado na janela. O app conserva até s
 2. Em **Ajustes → Perfis → Novo perfil**, informe um nome, a vaga, o nível de inglês e experiências reais. Clique em **Salvar e usar** ou escolha **Sem perfil** no painel.
 3. Reproduza uma pergunta em inglês de uma gravação própria e clique em **Transcrever no Mac** antes de começar a fala. Abas e alertas podem entrar no áudio global. Para limitar a fonte, use **Fonte → Um aplicativo**. Em uma entrevista, confirme a autorização dos participantes para captura e assistência.
 4. O texto verde é provisório. Com o Apple Intelligence pronto, o Hearly sugere uma resposta em inglês ao identificar uma pergunta concluída. Use **Gerar** para pedir uma sugestão manualmente ou a seta circular para tentar outra versão. Escolha **Natural**, **Curta** ou **Tópicos**. Role o texto ou expanda o painel para ler respostas longas. Confira os fatos antes de usá-las.
-5. **Pausar** interrompe captura e geração. **Encerrar** limpa a conversa da memória. O perfil salvo permanece no Mac.
+5. **Pausar** interrompe captura e geração. **Encerrar** interrompe a captura e abre a revisão se houver texto. O perfil salvo permanece no Mac.
 
 Se o Apple Intelligence estiver em preparação, a transcrição continua. Confira **Ajustes do Sistema → Apple Intelligence e Siri** e volte a **Ajustes → Apple → Verificar modelos**. O Hearly nunca troca para a nuvem automaticamente.
 
+## Salvar ou descartar a transcrição
+
+Encerre pelo quadrado de parada ou pelo menu da onda. O Hearly interrompe a captura antes de exibir **Sessão encerrada**. A revisão aparece quando há texto reconhecido, inclusive ao encerrar uma sessão pausada. Simulação, treino por texto e medidor não geram arquivos.
+
+- **Salvar na pasta do Hearly** cria um TXT em UTF-8 com data e hora no nome. O Finder destaca o arquivo. Para voltar à pasta, use **Ajustes → Geral → Abrir pasta de transcrições…**.
+- **Salvar como…** abre o seletor do macOS. Escolha o nome e a pasta. Se cancelar ou ocorrer um erro, a revisão continuará disponível.
+- **Descartar** pede confirmação e apaga o texto da memória. Antes de sair com texto pendente, o app oferece a opção de revisar.
+
+O arquivo inclui o texto reconhecido da sessão inteira na ordem da conversa. O marcador `[Parcial]` identifica falas ainda provisórias ao encerrar. Pausas e reconexões descartam parciais anteriores à interrupção. Áudio, perfil, sugestões e traduções ficam fora do TXT. O arquivo salvo permanece no destino escolhido até você apagá-lo. Prefira uma pasta privada e verifique se ela sincroniza com a nuvem.
+
+## Ajustar o painel
+
+Clique no ícone de retângulos ao lado de Ajustes ou vá a **Ajustes → Geral → Tamanho da janela**. A escolha vale para o modo exibido e o monitor atual. Também é possível arrastar as bordas. Se a janela mantiver uma dimensão antiga após atualizar, escolha **Padrão**.
+
+| Tamanho | Compacto | Expandido |
+| --- | --- | --- |
+| Pequeno | 400 × 320 pt | 460 × 500 pt |
+| Padrão | 480 × 390 pt | 580 × 560 pt |
+| Grande | 620 × 490 pt | 760 × 700 pt |
+
 ## Continuar depois de uma interrupção
 
-Se a transcrição local parar ou acumular áudio demais, o Hearly interrompe a captura. Clique em **Retomar no Mac** para continuar com a mesma fonte e as falas concluídas. A fala incompleta e o áudio pendente são descartados. Peça para repetir a pergunta se a interrupção ocorreu no meio dela. **Encerrar** limpa a conversa.
+Se a transcrição local parar ou acumular áudio demais, o Hearly interrompe a captura. Clique em **Retomar no Mac** para continuar com a mesma fonte e as falas concluídas. A fala incompleta e o áudio pendente são descartados. Peça para repetir a pergunta se a interrupção ocorreu no meio dela. **Encerrar** permite salvar as falas disponíveis.
 
 Quando o macOS avisa que vai entrar em repouso, o Hearly pausa a captura em andamento ou cancela a preparação inicial. Ao voltar, use **Retomar** para continuar uma sessão pausada. Se o aplicativo escolhido fechar ou a permissão for perdida, prepare a fonte novamente.
 
@@ -82,7 +102,7 @@ Em **Ajustes → Atalhos**, altere as teclas, desligue um comando ou use **Resta
 1. Em **Ajustes → OpenAI**, cole sua chave pessoal da API da OpenAI e clique em **Salvar nas Chaves**. A chave fica nas Chaves do macOS. Salvar ou substituir a chave não inicia uma conexão.
 2. No painel, mantenha **Áudio do Mac** ou selecione **Um aplicativo**. Selecione **Transcrição → OpenAI · Nuvem**. Esse modo oferece apenas transcrição. Use primeiro uma gravação própria. Em uma conversa, confirme a autorização para captura e envio ao provedor.
 3. Clique em **Enviar e transcrever**. O som da fonte selecionada, inclusive outras abas audíveis, pode ser enviado. A fala parcial aparece em verde e o texto consolidado assume a cor normal. O microfone permanece desligado.
-4. **Pausar** fecha a conexão e descarta a fala incompleta. **Retomar** abre uma conexão nova. Em caso de queda, use **Reconectar à OpenAI**. Ao encerrar, o Hearly limpa a transcrição da memória e volta ao modo padrão.
+4. **Pausar** fecha a conexão e descarta a fala incompleta. **Retomar** abre uma conexão nova. Em caso de queda, use **Reconectar à OpenAI**. Ao encerrar, o Hearly volta ao modo padrão e permite salvar a transcrição.
 
 O [gpt-live-transcribe](https://developers.openai.com/api/docs/models/gpt-live-transcribe) tem preço de referência de US$ 0,017 por minuto de áudio enviado em 17/12/2026. A [política de dados da OpenAI](https://developers.openai.com/api/docs/guides/your-data/) prevê até 30 dias de retenção padrão para registros de monitoramento de abuso. O Hearly não grava áudio em disco. A integração foi testada com áudio sintético e servidor simulado. Falta validar uma sessão real.
 

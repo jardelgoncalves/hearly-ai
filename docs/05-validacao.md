@@ -6,6 +6,15 @@
 
 Abra a [prévia local](prototipo/index.html) em uma janela de navegador a 100% de zoom. Compare os modos com outra janela de trabalho visível. Verifique se é possível ler a primeira frase sem procurar o início da resposta, localizar Pausar e recuperar o painel pela onda. Compare os temas e o tamanho máximo da fonte. O navegador aproxima as dimensões em pontos e não valida o comportamento de foco do macOS.
 
+## Exportação e tamanho da janela · 17/12/2026
+
+Hearly 0.6.0 (14), Debug arm64, MacBook Air M2. Passaram 76 testes em 86 execuções, sem falhas ou testes ignorados. O DMG local da configuração Release passou nas verificações de integridade e SHA-256. O app usa assinatura local.
+
+- Uma sessão sintética de 130 falas manteve 60 na interface e incluiu as 130 no arquivo. Os testes cobriram substituição de parciais, correção tardia da nuvem simulada, pausa, perda de fonte, encerramento sem falas e isolamento entre sessões.
+- O teste em diretório temporário conferiu leitura em UTF-8, colisão de nomes e erro de escrita. O app empacotado contém a permissão de leitura e escrita para arquivos escolhidos pelo usuário.
+- As prévias SwiftUI mostraram revisão em 480 × 390 e 360 × 280 pt, painel em sessão e ajustes gerais em 480 × 500 pt. Os testes de geometria cobrem os três tamanhos e limites da tela.
+- **Pendente** — Na janela real, cancelar e repetir **Salvar como…**, conferir o arquivo no Finder, reabrir a pasta pelo app e testar a restauração por monitor. Conferir também o aviso ao sair com uma transcrição sem salvar.
+
 ## Perguntas com pausas · 17/12/2026
 
 Hearly 0.5.7 (13), Debug arm64, MacBook Air M2, macOS 27.0.1 e Xcode 27.3. Assinatura local validada. Passaram 70 testes em 80 execuções, sem falhas ou testes ignorados.

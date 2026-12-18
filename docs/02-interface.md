@@ -20,12 +20,14 @@ Medidas em pontos lógicos, sem contar a sombra. Nenhuma tela deve iniciar maxim
 
 | Superfície | Dimensão inicial | Conteúdo |
 | --- | --- | --- |
-| Início | 400 × 320 | Perfil, fonte, privacidade e início da sessão. |
-| Compacto, padrão | 400 × 320 | Pergunta, resposta, estilo e controles. Ocupa cerca de 11% da área de uma tela de 1440 × 900 pt. |
-| Expandido | 460 × 500 | Acrescenta tradução opcional da pergunta, perfil e acesso à conversa recente. |
-| Ajustes | 480 × 430 | Janela auxiliar única com abas Geral, Perfis, Apple, OpenAI e Atalhos. |
+| Início | 480 × 390 | Perfil, fonte, privacidade e início da sessão. |
+| Compacto, padrão | 480 × 390 | Pergunta, resposta, estilo e controles. Ocupa cerca de 14% da área de uma tela de 1440 × 900 pt. |
+| Expandido | 580 × 560 | Acrescenta tradução opcional da pergunta, perfil e acesso à conversa recente. |
+| Ajustes | 480 × 500 | Janela auxiliar única com abas Geral, Perfis, Apple, OpenAI e Atalhos. |
 
-Permitir redimensionar a sessão de 360 × 280 até 600 × 680, limitando sempre à área útil do monitor. Preservar o canto superior mais próximo da borda ao expandir. Manter cabeçalho e rodapé fixos. Se o conteúdo exceder a altura, rolar o miolo, com indicador de que há mais texto. Nunca reduzir automaticamente a fonte nem truncar a resposta. Conservar a posição de quem está lendo quando chegar novo texto.
+Permitir redimensionar a sessão de 360 × 280 até 900 × 860, limitando sempre à área útil do monitor. Preservar o canto superior mais próximo da borda ao expandir. Manter cabeçalho e rodapé fixos. Se o conteúdo exceder a altura, rolar o miolo, com indicador de que há mais texto. Nunca reduzir automaticamente a fonte nem truncar a resposta. Conservar a posição de quem está lendo quando chegar novo texto.
+
+O menu de tamanho do cabeçalho e os ajustes gerais oferecem [três tamanhos por modo](guia.md#ajustar-o-painel). Ao encerrar com texto, a revisão contém uma área rolável e mantém as três ações visíveis.
 
 ## Leitura compacta
 
@@ -39,7 +41,7 @@ Na sessão Apple com sugestão, o cabeçalho mostra a fonte e o processamento lo
 
 Em **Preparar sessão**, o padrão é **Áudio do Mac**, com microfone desligado. No modo **Só medidor**, o botão verde **Iniciar captura** confirma a autorização e inicia a medição sem seletor. Em Fonte, oferecer também **Um aplicativo** com confirmação após o seletor nativo, e **Simulação** com perfil de treino. A janela compacta apresenta nível médio, pico recente, frequência e canais recebidos. As barras vão de −60 até 0 dBFS, com tons de advertência perto do limite. Com Reduzir Movimento, substituí-las por estado textual. Manter pausa e encerramento visíveis. Enquanto a captura está em uso, a onda aparece na barra mesmo se a preferência geral estiver desligada.
 
-Se uma sessão Apple sofrer sobrecarga ou interrupção do transcritor, o painel reabre com o aviso **Transcrição interrompida**. **Retomar no Mac** continua com a mesma fonte. **Encerrar** limpa a conversa e volta à preparação. Durante a interrupção, os atalhos de sessão ficam livres.
+Se uma sessão Apple sofrer sobrecarga ou interrupção do transcritor, o painel reabre com o aviso **Transcrição interrompida**. **Retomar no Mac** continua com a mesma fonte. **Encerrar** oferece revisão da transcrição disponível. Durante a interrupção, os atalhos de sessão ficam livres.
 
 ## Treino por texto
 

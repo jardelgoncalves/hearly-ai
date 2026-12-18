@@ -2,7 +2,7 @@
 
 [Índice](README.md) · [Critérios de validação](docs/05-validacao.md)
 
-O build 0.5.7 prioriza transcrição e sugestões nativas no macOS 26 ou posterior. A validação interativa J1–J4 e A0–A3 continua parcial. As etapas 3 e 4 têm implementações locais com validação pendente em conversa. A etapa 5 inclui tradução, seleção de perguntas, perfis múltiplos, importação revisável e atalhos globais. A etapa 6 começou com testes de continuidade, latência e recuperação.
+O build 0.6.0 prioriza transcrição e sugestões nativas no macOS 26 ou posterior. A validação interativa J1–J4 e A0–A3 continua parcial. As etapas 3 e 4 têm implementações locais com validação pendente em conversa. A etapa 5 inclui tradução, seleção de perguntas, perfis múltiplos, importação revisável e atalhos globais. A etapa 6 começou com testes de continuidade, latência e recuperação.
 
 | Etapa | Entrega verificável | Condição para avançar |
 | --- | --- | --- |
@@ -62,6 +62,12 @@ Ao final de cada bloco, registrar versão do macOS, equipamento, build, casos ex
 - [ ] Conferir a trava, as setas e o retorno à sugestão mais recente durante uma conversa autorizada.
 - [ ] Concluir E3 com o teclado físico, outro app em foco, troca de layout e VoiceOver.
 - [ ] Avaliar o microfone opcional separadamente, mantendo-o desligado por padrão.
+
+## Exportação e janela
+
+- [x] Revisar o texto ao encerrar e salvar um TXT na pasta do app ou em outro destino escolhido.
+- [x] Aumentar a janela e oferecer três tamanhos, além do ajuste livre por modo e monitor.
+- [ ] Validar o seletor, o Finder e a restauração do tamanho com dois monitores em uso real.
 
 ## Sexto bloco de implementação
 

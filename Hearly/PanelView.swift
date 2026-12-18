@@ -21,6 +21,8 @@ struct PanelView: View {
             divider
             if model.audio.phase != .idle {
                 AudioPanel(model: model, palette: palette)
+            } else if let export = model.audio.pendingTranscript {
+                TranscriptReview(audio: model.audio, export: export, palette: palette)
             } else if let turn = session.turn {
                 if !model.expanded, let reading = session.reading {
                     CompactAnswerView(model: model, reading: reading, palette: palette).id(reading.id)
@@ -54,9 +56,9 @@ struct PanelView: View {
                     Button("Continuar capturando") { model.hideWhileListening() }
                 }
             } else {
-                Button("Encerrar e recolher") {
+                Button(model.audio.transcript.allTurns.isEmpty ? "Encerrar e recolher" : "Encerrar e revisar") {
                     model.endSession()
-                    model.hidePanel()
+                    if model.audio.pendingTranscript == nil { model.hidePanel() }
                 }
             }
             Button("Cancelar", role: .cancel) {}
@@ -97,6 +99,7 @@ struct PanelView: View {
                     model.expanded.toggle()
                 }
             }
+            PanelSizeMenu(model: model)
             IconButton(symbol: "slider.horizontal.3", title: "Ajustes", action: model.openSettings)
             IconButton(symbol: "minus", title: model.shortcuts.help("Recolher Hearly", .panel), action: model.requestHide)
         }

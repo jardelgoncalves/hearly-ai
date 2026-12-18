@@ -74,8 +74,8 @@
     ONLY_ACTIVE_ARCH = YES;
     GENERATE_INFOPLIST_FILE = YES;
     CODE_SIGN_IDENTITY = "-";
-    CURRENT_PROJECT_VERSION = 13;
-    MARKETING_VERSION = 0.5.7;
+    CURRENT_PROJECT_VERSION = 14;
+    MARKETING_VERSION = 0.6.0;
    };
    name = Debug;
   };
@@ -90,13 +90,13 @@
     SWIFT_COMPILATION_MODE = wholemodule;
     GENERATE_INFOPLIST_FILE = YES;
     CODE_SIGN_IDENTITY = "-";
-    CURRENT_PROJECT_VERSION = 13;
-    MARKETING_VERSION = 0.5.7;
+    CURRENT_PROJECT_VERSION = 14;
+    MARKETING_VERSION = 0.6.0;
    };
    name = Release;
   };
-  B00000000000000000000011 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = local.hearly.Hearly; INFOPLIST_KEY_LSUIElement = YES; INFOPLIST_FILE = Info.plist; ENABLE_APP_SANDBOX = YES; ENABLE_USER_SELECTED_FILES = readonly; ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES; }; name = Debug; };
-  B00000000000000000000012 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = local.hearly.Hearly; INFOPLIST_KEY_LSUIElement = YES; INFOPLIST_FILE = Info.plist; ENABLE_APP_SANDBOX = YES; ENABLE_USER_SELECTED_FILES = readonly; ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES; }; name = Release; };
+  B00000000000000000000011 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = local.hearly.Hearly; INFOPLIST_KEY_LSUIElement = YES; INFOPLIST_FILE = Info.plist; ENABLE_APP_SANDBOX = YES; ENABLE_USER_SELECTED_FILES = readwrite; ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES; }; name = Debug; };
+  B00000000000000000000012 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = local.hearly.Hearly; INFOPLIST_KEY_LSUIElement = YES; INFOPLIST_FILE = Info.plist; ENABLE_APP_SANDBOX = YES; ENABLE_USER_SELECTED_FILES = readwrite; ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES; }; name = Release; };
   C00000000000000000000011 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = local.hearly.HearlyTests; }; name = Debug; };
   C00000000000000000000012 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = local.hearly.HearlyTests; }; name = Release; };
  };
