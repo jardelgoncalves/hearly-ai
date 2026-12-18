@@ -10,12 +10,12 @@ xcodebuild -project Hearly.xcodeproj -scheme Hearly -configuration Release \
 
 app="$build/Build/Products/Release/Hearly.app"
 version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
-if [[ -n "${RELEASE_TAG:-}" && "$RELEASE_TAG" != "v$version" ]]; then
+if [[ -n "${RELEASE_TAG:-}" && "${RELEASE_TAG%%+*}" != "v$version" ]]; then
   echo "A tag $RELEASE_TAG diverge da versão v$version do app." >&2
   exit 1
 fi
 codesign --verify --strict --verbose "$app"
-lipo -verify_arch arm64 "$app/Contents/MacOS/Hearly"
+lipo "$app/Contents/MacOS/Hearly" -verify_arch arm64
 
 work=$(mktemp -d "$build/stage.XXXXXX")
 trap 'rm -rf "$work"' EXIT
